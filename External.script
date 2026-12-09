@@ -1,2169 +1,2551 @@
-local _0x10CA = game:GetService(string.char(82,117,110,83,101,114,118,105,99,101))
-local _0x51F6 = game:GetService(string.char(85,115,101,114,73,110,112,117,116,83,101,114,118,105,99,101))
-local _0x28C7 = game:GetService(string.char(84,119,101,101,110,83,101,114,118,105,99,101))
-local _0x54A5 = game:GetService(string.char(76,105,103,104,116,105,110,103))
-local _0xC75B = game:GetService(string.char(80,108,97,121,101,114,115))
-local _0x021A = game:GetService(string.char(82,101,112,108,105,99,97,116,101,100,83,116,111,114,97,103,101))
-local _0x750F = _0xC75B.LocalPlayerdo
-local _0xB0FD = _0x750F and _0x750F:FindFirstChildOfClass(string.char(80,108,97,121,101,114,71,117,105))
-if _0xB0FD then
-for _0x66C2, name in ipairs({string.char(89,122,120,83,105,110,103,108,101,70,111,118,83,116,114,111,110,103,83,105,108,101,110,116,72,117,98),string.char(89,122,120,65,117,116,111,83,116,111,109,112,49,48,79,110,108,121),string.char(77,111,100,101,114,110,83,105,108,101,110,116,65,105,109,85,73),string.char(77,111,100,101,114,110,65,105,109,85,73)}) do
-local _0x543E = _0xB0FD:FindFirstChild(name)
-if _0x543E then
-_0x543E:Destroy()
+-- yzx Hub (FREE · made by yzx)
+-- Sehr helles Pink-Theme + pinke Schneesterne + gefixter Auto-Stomp (10 Studs Radius) im Misc-Tab
+-- Fix: Zuverlaessiger Auto-Stomp | Kein Druecken auf Knöpfe/Sachen | Nur EIN FOV-Kreis | Alles startet AUS (false)
+
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local Lighting = game:GetService("Lighting")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local LocalPlayer = Players.LocalPlayer
+
+-- Alte Instanzen vor Neu-Start sauber entfernen
+do
+	local pg = LocalPlayer and LocalPlayer:FindFirstChildOfClass("PlayerGui")
+	if pg then
+		for _, name in ipairs({ "YzxSingleFovStrongSilentHub", "YzxAutoStomp10Only", "ModernSilentAimUI", "ModernAimUI" }) do
+			local old = pg:FindFirstChild(name)
+			if old then
+				old:Destroy()
+			end
+		end
+	end
+	if type(getgenv) == "function" then
+		if type(getgenv().YzxHubCleanup) == "function" then
+			pcall(getgenv().YzxHubCleanup)
+		end
+		if type(getgenv().YzxStompOnlyCleanup) == "function" then
+			pcall(getgenv().YzxStompOnlyCleanup)
+		end
+	end
 end
-end
-end
-if type(getgenv) ==string.char(102,117,110,99,116,105,111,110)then
-if type(getgenv().YzxHubCleanup) ==string.char(102,117,110,99,116,105,111,110)then
-pcall(getgenv().YzxHubCleanup)
-end
-if type(getgenv().YzxStompOnlyCleanup) ==string.char(102,117,110,99,116,105,111,110)then
-pcall(getgenv().YzxStompOnlyCleanup)
-end
-end
-endlocal _0x8FA6 = {
-Brand = {
-Name =string.char(121,122,120,32,72,117,98),
-Badge =string.char(70,82,69,69,32,194,183,32,109,97,100,101,32,98,121,32,121,122,120),
-Notice =string.char(70,82,69,69,32,194,183,32,109,97,100,101,32,98,121,32,121,122,120,32,226,128,148,32,65,108,108,101,115,32,115,116,97,114,116,101,116,32,65,85,83,46,32,71,101,102,105,120,116,101,114,32,65,117,116,111,45,83,116,111,109,112,32,40,49,48,32,83,116,117,100,115,41,32,105,109,32,77,105,115,99,45,84,97,98,46)},
-PanicDisabled = false,
-AllowControllerHotkeys = false,
-Watchdog = {
-MaxLockSeconds = 0.45,
-StaleTargetSeconds = 0.25,
-CacheSweepInterval = 15.0,
-MaxCacheAgeSeconds = 30.0
-},Theme = {
-Bg = Color3.fromRGB(255, 166, 215),
-BgTop = Color3.fromRGB(255, 204, 232),
-HeaderBg = Color3.fromRGB(255, 134, 196),
-Panel = Color3.fromRGB(255, 146, 204),
-PanelHover = Color3.fromRGB(255, 122, 189),
-PanelAlt = Color3.fromRGB(255, 130, 194),
-Accent = Color3.fromRGB(232, 30, 134),
-AccentHover = Color3.fromRGB(246, 54, 150),
-AccentSoft = Color3.fromRGB(92, 16, 58),
-SnowPink = Color3.fromRGB(255, 240, 249),
-SnowBright = Color3.fromRGB(255, 76, 168),
-Text = Color3.fromRGB(58, 10, 38),
-Muted = Color3.fromRGB(115, 24, 74),
-OffBg = Color3.fromRGB(255, 196, 227),
-OnBg = Color3.fromRGB(232, 30, 134),
-FovColor = Color3.fromRGB(232, 30, 134)
-},
-Snow = {
-Enabled = true,
-StarCount = 24,
-MinSpeed = 16,
-MaxSpeed = 40,
-MinSize = 12,
-MaxSize = 21
-},
-Rage = {
-Enabled = false,
-SelectedUserId = nil,
-SelectedName =string.char(75,101,105,110,32,90,105,101,108),
-OrbitRadius = 20,
-SpinSpeed = 65,
-HeightOffset = 2,
-AutoKill = false,
-KillInterval = 0.08,
-FaceTarget = true,
-HitRageTargetWithoutAim = true
-},
-Aim = {
-Enabled = false,
-RequireSmallFovOnly = true,
-AutoShowSmallFov = false,
-SmallFovRadius = 110,
-SmallFovStep = 15,
-HardnessPreset =string.char(77,101,100,105,117,109),
-HardnessPercent = 35,
-Smoothness = 0.35,
-UsePrediction = true,
-PredictionScale = 0.135,
-DeadzonePx = 2,
-MaxDistanceStuds = 450,
-TargetMode =string.char(67,108,111,115,101,115,116,83,99,114,101,101,110),
-AnchorPart =string.char(72,101,97,100),
-RequireWallCheck = false,
-RequireDeadCheck = true,
-RequireFovCheck = true,
-StickyLock = false,
-LockDuration = 0.40,
-SwitchThreshold = 0.16,
-TeamCheck = false,
-RequireHoldKey = false,
-HoldGamepadButton = Enum.KeyCode.ButtonL2
-},
-SilentAim = {
-Enabled = false,
-StrongMode = true,
-RequireDetectionFov = false,
-ShowDetectionFov = false,
-FovRadius = 175,
-FovStep = 20,
-HitPart =string.char(72,101,97,100),
-UsePrediction = true,
-PredictionFactor = 0.135,
-GravityDrop = 0.0,
-HitChance = 100,
-RequireWallCheck = false,
-RequireDeadCheck = true,
-TeamCheck = false,
-HookMouse = true,
-HookNamecall = true,
-RemoteMode =string.char(80,111,115,105,116,105,111,110)},
-Triggerbot = {
-Enabled = false,
-RequireWallCheck = false,
-RequireDeadCheck = true,
-RequireFovCheck = true,
-DelaySec = 0.03,
-CooldownSec = 0.08,
-MaxFovPx = 40,
-TeamCheck = false
-},
-ESP = {
-Enabled = false,
-ShowSmallFovCircle = false,
-FovColor = Color3.fromRGB(232, 30, 134),
-FovThickness = 2.0,
-FovNumSides = 64
-},
-Freecam = {
-Enabled = false,
-MoveSpeed = 40,
-LookSensitivity = 0.25,
-Acceleration = 0.15,
-Deceleration = 0.18,
-ClearTargetOnExit = false
-},
-Movement = {
-AutoVault = false,
-VaultCheckDistance = 3.2,
-VaultStepHeight = 3.5,
-LandingDamping = false,
-LandingDampingFactor = 0.35
-},
-Input = {
-RadialDeadzone = 0.12,
-CurveType =string.char(69,120,112,111,110,101,110,116,105,97,108),
-CurveExponent = 1.65,
-MaxTurnRateDegPerSec = 850,
-PauseOnManualInput = false,
-ManualInputThreshold = 0.25,
-AntiJitterAlpha = 0.35,
-SelectedAimButton = Enum.KeyCode.Unknown,
-SelectedMenuButton = Enum.KeyCode.Unknown,
-ControllerBindings = {
-ToggleMenu = Enum.KeyCode.Unknown,
-PrevTab = Enum.KeyCode.Unknown,
-NextTab = Enum.KeyCode.Unknown,
-ToggleAim = Enum.KeyCode.Unknown,
-ToggleFreecam = Enum.KeyCode.Unknown,
-PanicKillswitch = Enum.KeyCode.Unknown
+
+-- ============================================================================
+-- 1. KONFIGURATION (ALLES STARTET AUS / FALSE)
+-- ============================================================================
+local Config = {
+	Brand = {
+		Name = "yzx Hub",
+		Badge = "FREE · made by yzx",
+		Notice = "FREE · made by yzx — Alles startet AUS. Gefixter Auto-Stomp (10 Studs) im Misc-Tab."
+	},
+	PanicDisabled = false,
+	AllowControllerHotkeys = false,
+
+	Watchdog = {
+		MaxLockSeconds = 0.45,
+		StaleTargetSeconds = 0.25,
+		CacheSweepInterval = 15.0,
+		MaxCacheAgeSeconds = 30.0
+	},
+
+	-- Sehr helles Pink-Theme
+	Theme = {
+		Bg = Color3.fromRGB(255, 166, 215),
+		BgTop = Color3.fromRGB(255, 204, 232),
+		HeaderBg = Color3.fromRGB(255, 134, 196),
+		Panel = Color3.fromRGB(255, 146, 204),
+		PanelHover = Color3.fromRGB(255, 122, 189),
+		PanelAlt = Color3.fromRGB(255, 130, 194),
+		Accent = Color3.fromRGB(232, 30, 134),
+		AccentHover = Color3.fromRGB(246, 54, 150),
+		AccentSoft = Color3.fromRGB(92, 16, 58),
+		SnowPink = Color3.fromRGB(255, 240, 249),
+		SnowBright = Color3.fromRGB(255, 76, 168),
+		Text = Color3.fromRGB(58, 10, 38),
+		Muted = Color3.fromRGB(115, 24, 74),
+		OffBg = Color3.fromRGB(255, 196, 227),
+		OnBg = Color3.fromRGB(232, 30, 134),
+		FovColor = Color3.fromRGB(232, 30, 134)
+	},
+
+	Snow = {
+		Enabled = true,
+		StarCount = 24,
+		MinSpeed = 16,
+		MaxSpeed = 40,
+		MinSize = 12,
+		MaxSize = 21
+	},
+
+	Rage = {
+		Enabled = false,
+		SelectedUserId = nil,
+		SelectedName = "Kein Ziel",
+		OrbitRadius = 20,
+		SpinSpeed = 65,
+		HeightOffset = 2,
+		AutoKill = false,
+		KillInterval = 0.08,
+		FaceTarget = true,
+		HitRageTargetWithoutAim = true
+	},
+
+	Aim = {
+		Enabled = false,
+		RequireSmallFovOnly = true,
+		AutoShowSmallFov = false,
+		SmallFovRadius = 110,
+		SmallFovStep = 15,
+		HardnessPreset = "Medium",
+		HardnessPercent = 35,
+		Smoothness = 0.35,
+		UsePrediction = true,
+		PredictionScale = 0.135,
+		DeadzonePx = 2,
+		MaxDistanceStuds = 450,
+		TargetMode = "ClosestScreen",
+		AnchorPart = "Head",
+		RequireWallCheck = false,
+		RequireDeadCheck = true,
+		RequireFovCheck = true,
+		StickyLock = false,
+		LockDuration = 0.40,
+		SwitchThreshold = 0.16,
+		TeamCheck = false,
+		RequireHoldKey = false,
+		HoldGamepadButton = Enum.KeyCode.ButtonL2
+	},
+
+	SilentAim = {
+		Enabled = false,
+		StrongMode = true,
+		RequireDetectionFov = false,
+		ShowDetectionFov = false,
+		FovRadius = 175,
+		FovStep = 20,
+		HitPart = "Head",
+		UsePrediction = true,
+		PredictionFactor = 0.135,
+		GravityDrop = 0.0,
+		HitChance = 100,
+		RequireWallCheck = false,
+		RequireDeadCheck = true,
+		TeamCheck = false,
+		HookMouse = true,
+		HookNamecall = true,
+		RemoteMode = "Position"
+	},
+
+	Triggerbot = {
+		Enabled = false,
+		RequireWallCheck = false,
+		RequireDeadCheck = true,
+		RequireFovCheck = true,
+		DelaySec = 0.03,
+		CooldownSec = 0.08,
+		MaxFovPx = 40,
+		TeamCheck = false
+	},
+
+	ESP = {
+		Enabled = false,
+		ShowSmallFovCircle = false,
+		FovColor = Color3.fromRGB(232, 30, 134),
+		FovThickness = 2.0,
+		FovNumSides = 64
+	},
+
+	Freecam = {
+		Enabled = false,
+		MoveSpeed = 40,
+		LookSensitivity = 0.25,
+		Acceleration = 0.15,
+		Deceleration = 0.18,
+		ClearTargetOnExit = false
+	},
+
+	Movement = {
+		AutoVault = false,
+		VaultCheckDistance = 3.2,
+		VaultStepHeight = 3.5,
+		LandingDamping = false,
+		LandingDampingFactor = 0.35
+	},
+
+	Input = {
+		RadialDeadzone = 0.12,
+		CurveType = "Exponential",
+		CurveExponent = 1.65,
+		MaxTurnRateDegPerSec = 850,
+		PauseOnManualInput = false,
+		ManualInputThreshold = 0.25,
+		AntiJitterAlpha = 0.35,
+		SelectedAimButton = Enum.KeyCode.Unknown,
+		SelectedMenuButton = Enum.KeyCode.Unknown,
+		ControllerBindings = {
+			ToggleMenu = Enum.KeyCode.Unknown,
+			PrevTab = Enum.KeyCode.Unknown,
+			NextTab = Enum.KeyCode.Unknown,
+			ToggleAim = Enum.KeyCode.Unknown,
+			ToggleFreecam = Enum.KeyCode.Unknown,
+			PanicKillswitch = Enum.KeyCode.Unknown
+		}
+	},
+
+	Potato = {
+		Enabled = false,
+		DisableShadows = false,
+		DisableEffects = false,
+		DisableParticles = false,
+		FlattenWater = false
+	},
+
+	Misc = {
+		AutoStompEnabled = false,
+		AutoStompRadius = 10,
+		AutoStompCooldown = 0.14,
+		AdonisExecuted = false,
+		AdonisLastStatus = "Bereit (nicht gestartet)",
+		AdonisUrl = "https://raw.githubusercontent.com/Pixeluted/adoniscries/main/Source.lua"
+	}
 }
-},
-Potato = {
-Enabled = false,
-DisableShadows = false,
-DisableEffects = false,
-DisableParticles = false,
-FlattenWater = false
-},
-Misc = {
-AutoStompEnabled = false,
-AutoStompRadius = 10,
-AutoStompCooldown = 0.14,
-AdonisExecuted = false,
-AdonisLastStatus =string.char(66,101,114,101,105,116,32,40,110,105,99,104,116,32,103,101,115,116,97,114,116,101,116,41),
-AdonisUrl =string.char(104,116,116,112,115,58,47,47,114,97,119,46,103,105,116,104,117,98,117,115,101,114,99,111,110,116,101,110,116,46,99,111,109,47,80,105,120,101,108,117,116,101,100,47,97,100,111,110,105,115,99,114,105,101,115,47,109,97,105,110,47,83,111,117,114,99,101,46,108,117,97)}
+
+local function playTween(obj, info, props)
+	local ok, tw = pcall(function()
+		return TweenService:Create(obj, info, props)
+	end)
+	if ok and tw then
+		tw:Play()
+		return tw
+	end
+end
+
+local TWEEN_FAST = TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+local TWEEN_SMOOTH = TweenInfo.new(0.25, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+
+-- ============================================================================
+-- 2. KONTEXT, SILENT-FOV, STARKES PRESET & UI-SYNCHRONISATION
+-- ============================================================================
+local ContextGuard = {
+	Camera = workspace.CurrentCamera,
+	LastSweep = 0,
+	SyncCallbacks = {}
 }
-local function _0xB01F(obj, info, props)
-local _0xDD80, _0x9F3B = pcall(function()
-return _0x28C7:Create(obj, info, props)
-end)
-if _0xDD80 and _0x9F3B then
-_0x9F3B:Play()
-return _0x9F3B
+
+function ContextGuard.GetCamera()
+	local cam = workspace.CurrentCamera
+	if cam and cam ~= ContextGuard.Camera then
+		ContextGuard.Camera = cam
+	end
+	return ContextGuard.Camera
 end
+
+function ContextGuard.GetLocalCharacter()
+	local plr = Players.LocalPlayer
+	if not plr then return nil, nil, nil end
+	local char = plr.Character
+	if not char or not char.Parent then return nil, nil, nil end
+	local hum = char:FindFirstChildOfClass("Humanoid")
+	local root = char:FindFirstChild("HumanoidRootPart")
+	if not hum or hum.Health <= 0 or not root or not root:IsA("BasePart") then
+		return char, hum, nil
+	end
+	return char, hum, root
 end
-local _0x5AE0 = TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-local _0xF153 = TweenInfo.new(0.25, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)local _0x7B28 = {
-Camera = workspace.CurrentCamera,
-LastSweep = 0,
-SyncCallbacks = {}
+
+function ContextGuard.RegisterSync(fn)
+	table.insert(ContextGuard.SyncCallbacks, fn)
+end
+
+function ContextGuard.NotifySync()
+	for _, fn in ipairs(ContextGuard.SyncCallbacks) do
+		pcall(fn)
+	end
+end
+
+local SmallFovController = {}
+
+function SmallFovController.GetEffectiveRadius()
+	return math.clamp(tonumber(Config.Aim.SmallFovRadius) or 110, 20, 260)
+end
+
+function SmallFovController.SetRadius(newRadius)
+	Config.Aim.SmallFovRadius = math.clamp(math.floor(tonumber(newRadius) or 110), 20, 260)
+	ContextGuard.NotifySync()
+end
+
+function SmallFovController.Grow(step)
+	SmallFovController.SetRadius(Config.Aim.SmallFovRadius + (step or Config.Aim.SmallFovStep))
+end
+
+function SmallFovController.Shrink(step)
+	SmallFovController.SetRadius(Config.Aim.SmallFovRadius - (step or Config.Aim.SmallFovStep))
+end
+
+local SilentFovController = {}
+
+function SilentFovController.GetRadius()
+	return math.clamp(tonumber(Config.SilentAim.FovRadius) or 175, 25, 260)
+end
+
+function SilentFovController.SetRadius(newRadius)
+	Config.SilentAim.FovRadius = math.clamp(math.floor(tonumber(newRadius) or 175), 25, 260)
+	ContextGuard.NotifySync()
+end
+
+function SilentFovController.Grow(step)
+	SilentFovController.SetRadius(Config.SilentAim.FovRadius + (step or Config.SilentAim.FovStep))
+end
+
+function SilentFovController.Shrink(step)
+	SilentFovController.SetRadius(Config.SilentAim.FovRadius - (step or Config.SilentAim.FovStep))
+end
+
+local SilentPresetController = {}
+
+function SilentPresetController.ApplyStrong()
+	Config.SilentAim.StrongMode = true
+	Config.SilentAim.RequireDetectionFov = false
+	Config.SilentAim.FovRadius = 175
+	Config.SilentAim.HitChance = 100
+	Config.SilentAim.RequireWallCheck = false
+	Config.SilentAim.RequireDeadCheck = true
+	Config.SilentAim.UsePrediction = true
+	Config.SilentAim.PredictionFactor = 0.135
+	Config.SilentAim.HookMouse = true
+	Config.SilentAim.HookNamecall = true
+	Config.Aim.MaxDistanceStuds = 500
+	ContextGuard.NotifySync()
+end
+
+local HardnessController = {}
+
+function HardnessController.ApplyPercent(pct)
+	local clamped = math.clamp(tonumber(pct) or 35, 5, 100)
+	Config.Aim.HardnessPercent = clamped
+	Config.Aim.Smoothness = math.clamp(clamped / 100, 0.05, 1.0)
+	if clamped <= 20 then
+		Config.Aim.HardnessPreset = "Soft"
+	elseif clamped <= 45 then
+		Config.Aim.HardnessPreset = "Medium"
+	elseif clamped <= 75 then
+		Config.Aim.HardnessPreset = "Hard"
+	else
+		Config.Aim.HardnessPreset = "Snap"
+	end
+	ContextGuard.NotifySync()
+end
+
+function HardnessController.ApplyPreset(presetName)
+	local presets = {
+		Soft = { pct = 18, turn = 450 },
+		Medium = { pct = 35, turn = 850 },
+		Hard = { pct = 65, turn = 1500 },
+		Snap = { pct = 95, turn = 2600 }
+	}
+	local p = presets[presetName] or presets.Medium
+	Config.Aim.HardnessPreset = presetName
+	Config.Aim.HardnessPercent = p.pct
+	Config.Aim.Smoothness = math.clamp(p.pct / 100, 0.05, 1.0)
+	Config.Input.MaxTurnRateDegPerSec = p.turn
+	ContextGuard.NotifySync()
+end
+
+local AimStateController = {}
+
+function AimStateController.SetEnabled(enabled)
+	Config.Aim.Enabled = (enabled == true) and (not Config.PanicDisabled)
+	ContextGuard.NotifySync()
+end
+
+local MiscController = {
+	LastStompTime = 0,
+	CachedRemotes = {},
+	LastRemoteScan = 0,
+	PayloadIndex = 1
 }
-function _0x7B28.GetCamera()
-local _0x4A21 = workspace.CurrentCamera
-if _0x4A21 and _0x4A21 ~= _0x7B28.Camera then
-_0x7B28.Camera = _0x4A21
+
+function MiscController.FindStompRemotes()
+	local now = os.clock()
+	if #MiscController.CachedRemotes > 0 and (now - MiscController.LastRemoteScan) < 4 then
+		return MiscController.CachedRemotes
+	end
+	MiscController.LastRemoteScan = now
+	table.clear(MiscController.CachedRemotes)
+
+	local priorityNames = { "mainevent", "stomp", "action", "combat", "remote", "event", "key", "input" }
+	local seen = {}
+
+	local function addRemote(obj)
+		if obj and obj:IsA("RemoteEvent") and not seen[obj] then
+			seen[obj] = true
+			table.insert(MiscController.CachedRemotes, obj)
+		end
+	end
+
+	local mainEvent = ReplicatedStorage:FindFirstChild("MainEvent")
+	if mainEvent and mainEvent:IsA("RemoteEvent") then
+		addRemote(mainEvent)
+	end
+
+	for _, root in ipairs({ ReplicatedStorage, workspace }) do
+		for _, obj in ipairs(root:GetDescendants()) do
+			if obj:IsA("RemoteEvent") then
+				local lower = string.lower(obj.Name)
+				for _, kw in ipairs(priorityNames) do
+					if string.find(lower, kw, 1, true) then
+						addRemote(obj)
+						break
+					end
+				end
+			end
+		end
+	end
+
+	return MiscController.CachedRemotes
 end
-return _0x7B28.Camera
+
+local function isTargetDownOrKnocked(char, hum)
+	if not char or not hum then return false end
+	if hum.Health <= 0 then return false end
+
+	if hum.Health <= 20 then
+		return true
+	end
+
+	local bodyEffects = char:FindFirstChild("BodyEffects")
+	if bodyEffects then
+		for _, child in ipairs(bodyEffects:GetChildren()) do
+			local n = string.lower(child.Name)
+			if string.find(n, "k.o", 1, true) or string.find(n, "ko", 1, true) or string.find(n, "knock", 1, true) or string.find(n, "down", 1, true) then
+				if child:IsA("BoolValue") and child.Value == true then
+					return true
+				elseif (child:IsA("IntValue") or child:IsA("NumberValue")) and child.Value > 0 then
+					return true
+				end
+			end
+		end
+	end
+
+	for _, attrName in ipairs({ "Knocked", "KO", "K.O", "Downed", "IsKO" }) do
+		if char:GetAttribute(attrName) == true then
+			return true
+		end
+	end
+
+	local stateOk = true
+	pcall(function()
+		local st = hum:GetState()
+		if st == Enum.HumanoidStateType.Dead or st == Enum.HumanoidStateType.FallingDown or st == Enum.HumanoidStateType.Ragdoll then
+			stateOk = true
+		end
+	end)
+	return stateOk
 end
-function _0x7B28.GetLocalCharacter()
-local _0x6058 = _0xC75B.LocalPlayer
-if not _0x6058 then return nil, nil, nil end
-local _0x96C2 = _0x6058.Character
-if not _0x96C2 or not _0x96C2.Parent then return nil, nil, nil end
-local _0x34A1 = _0x96C2:FindFirstChildOfClass(string.char(72,117,109,97,110,111,105,100))
-local _0x1A07 = _0x96C2:FindFirstChild(string.char(72,117,109,97,110,111,105,100,82,111,111,116,80,97,114,116))
-if not _0x34A1 or _0x34A1.Health <= 0 or not _0x1A07 or not _0x1A07:IsA(string.char(66,97,115,101,80,97,114,116)) then
-return _0x96C2, _0x34A1, nil
+
+local function sendStompPayloads(remote, targetPlr, targetRoot)
+	local payloads = {
+		{ "Stomp", targetPlr },
+		{ "Stomp", targetPlr.Character },
+		{ "Stomp" },
+		{ "STOMP" },
+		{ "stomp" },
+		{ "e" },
+		{ "E" },
+		{ "Key", "e" },
+		{ "Input", "Stomp" }
+	}
+
+	local idx = MiscController.PayloadIndex
+	local chosen = payloads[idx] or payloads[1]
+	MiscController.PayloadIndex = (idx % #payloads) + 1
+
+	pcall(function()
+		remote:FireServer(table.unpack(chosen))
+	end)
+
+	if remote.Name ~= "MainEvent" then
+		local meRemote = ReplicatedStorage:FindFirstChild("MainEvent")
+		if meRemote and meRemote:IsA("RemoteEvent") then
+			pcall(function()
+				meRemote:FireServer("Stomp", targetPlr)
+			end)
+			pcall(function()
+				meRemote:FireServer("Stomp")
+			end)
+		end
+	end
+
+	pcall(function()
+		if targetRoot and targetRoot.Parent then
+			local stompVal = targetRoot.Parent:FindFirstChild("Stomped") or targetRoot.Parent:FindFirstChild("IsStomped")
+			if stompVal and stompVal:IsA("BoolValue") then
+				stompVal.Value = true
+			end
+		end
+	end)
 end
-return _0x96C2, _0x34A1, _0x1A07
+
+function MiscController.StepAutoStomp()
+	if Config.PanicDisabled or not Config.Misc.AutoStompEnabled then return end
+	local now = os.clock()
+	local cd = tonumber(Config.Misc.AutoStompCooldown) or 0.14
+	if (now - MiscController.LastStompTime) < cd then
+		return
+	end
+
+	local _, myHum, myRoot = ContextGuard.GetLocalCharacter()
+	if not myRoot or not myHum or myHum.Health <= 0 then return end
+
+	local radius = tonumber(Config.Misc.AutoStompRadius) or 10
+	local closestPlr = nil
+	local closestRoot = nil
+	local closestDist = radius
+
+	for _, plr in ipairs(Players:GetPlayers()) do
+		if plr ~= LocalPlayer and plr.Parent and plr.Character then
+			local root = plr.Character:FindFirstChild("HumanoidRootPart") or plr.Character:FindFirstChild("UpperTorso") or plr.Character:FindFirstChild("Torso")
+			local hum = plr.Character:FindFirstChildOfClass("Humanoid")
+			if root and root:IsA("BasePart") and hum and hum.Health > 0 and isTargetDownOrKnocked(plr.Character, hum) then
+				local dist = (root.Position - myRoot.Position).Magnitude
+				if dist <= closestDist then
+					closestDist = dist
+					closestPlr = plr
+					closestRoot = root
+				end
+			end
+		end
+	end
+
+	if not closestPlr or not closestRoot then return end
+
+	local remotes = MiscController.FindStompRemotes()
+	if #remotes == 0 then return end
+
+	MiscController.LastStompTime = now
+
+	pcall(function()
+		if (closestRoot.Position - myRoot.Position).Magnitude > 2.5 then
+			myRoot.CFrame = CFrame.new(closestRoot.Position + Vector3.new(0, 1.8, 0))
+		end
+	end)
+
+	for i = 1, math.min(#remotes, 3) do
+		sendStompPayloads(remotes[i], closestPlr, closestRoot)
+	end
 end
-function _0x7B28.RegisterSync(_0xBCCC)
-table.insert(_0x7B28.SyncCallbacks, _0xBCCC)
+
+function MiscController.RunAdonisScript()
+	Config.Misc.AdonisLastStatus = "Laeuft..."
+	ContextGuard.NotifySync()
+
+	task.spawn(function()
+		local ok, err = pcall(function()
+			local src = game:HttpGet(Config.Misc.AdonisUrl, true)
+			local fn = loadstring(src)
+			if type(fn) == "function" then
+				fn()
+			else
+				error("loadstring returned non-function")
+			end
+		end)
+
+		if ok then
+			Config.Misc.AdonisExecuted = true
+			Config.Misc.AdonisLastStatus = "Gestartet (OK)"
+		else
+			Config.Misc.AdonisLastStatus = "Fehler: " .. tostring(err):sub(1, 28)
+		end
+		ContextGuard.NotifySync()
+	end)
 end
-function _0x7B28.NotifySync()
-for _0x66C2, _0xBCCC in ipairs(_0x7B28.SyncCallbacks) do
-pcall(_0xBCCC)
+
+workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
+	ContextGuard.Camera = workspace.CurrentCamera
+end)
+
+-- ============================================================================
+-- 3. MATHEMATIK, DA-HOOD-PREDICTION & POTATO-GRAFIK
+-- ============================================================================
+local MathEngine = {}
+
+function MathEngine.SmoothStep(t)
+	t = math.clamp(t, 0, 1)
+	return t * t * (3 - 2 * t)
 end
+
+function MathEngine.ApplyCurve(val, curveType, expVal)
+	local sign = val < 0 and -1 or 1
+	local mag = math.clamp(math.abs(val), 0, 1)
+	if curveType == "Linear" then
+		return sign * mag
+	elseif curveType == "SmoothStep" then
+		return sign * MathEngine.SmoothStep(mag)
+	else
+		return sign * (mag ^ (expVal or 1.65))
+	end
 end
-local _0x6964 = {}
-function _0x6964.GetEffectiveRadius()
-return math.clamp(tonumber(_0x8FA6.Aim.SmallFovRadius) or 110, 20, 260)
+
+function MathEngine.ApplyRadialDeadzone(vec2, deadzone)
+	local mag = vec2.Magnitude
+	if mag <= deadzone then
+		return Vector2.zero
+	end
+	local scaled = (mag - deadzone) / math.max(1e-5, (1 - deadzone))
+	return vec2.Unit * math.clamp(scaled, 0, 1)
 end
-function _0x6964.SetRadius(newRadius)
-_0x8FA6.Aim.SmallFovRadius = math.clamp(math.floor(tonumber(newRadius) or 110), 20, 260)
-_0x7B28.NotifySync()
+
+function MathEngine.PredictDaHoodPosition(part, usePred, predFactor, gravityDrop)
+	if not part or not part.Parent then return Vector3.zero end
+	local pos = part.Position
+	if not usePred then
+		return pos
+	end
+	local vel = Vector3.zero
+	pcall(function()
+		vel = part.AssemblyLinearVelocity or part.Velocity or Vector3.zero
+	end)
+	local factor = tonumber(predFactor) or 0.135
+	local drop = tonumber(gravityDrop) or 0
+	local predicted = pos + (vel * factor)
+	if drop ~= 0 then
+		predicted = predicted + Vector3.new(0, drop * (factor * factor), 0)
+	end
+	return predicted
 end
-function _0x6964.Grow(step)
-_0x6964.SetRadius(_0x8FA6.Aim.SmallFovRadius + (step or _0x8FA6.Aim.SmallFovStep))
+
+local PotatoEngine = {}
+
+function PotatoEngine.Apply(enable)
+	Config.Potato.Enabled = enable
+	if not enable then return end
+
+	pcall(function()
+		if Config.Potato.DisableShadows then
+			Lighting.GlobalShadows = false
+		end
+		if Config.Potato.DisableEffects then
+			for _, inst in ipairs(Lighting:GetDescendants()) do
+				if inst:IsA("PostEffect") or inst:IsA("Atmosphere") or inst:IsA("Sky") then
+					inst.Enabled = false
+				end
+			end
+		end
+		if Config.Potato.DisableParticles then
+			for _, obj in ipairs(workspace:GetDescendants()) do
+				if obj:IsA("ParticleEmitter") or obj:IsA("Trail") or obj:IsA("Beam") then
+					obj.Enabled = false
+				end
+			end
+		end
+		if Config.Potato.FlattenWater then
+			local terrain = workspace:FindFirstChildOfClass("Terrain")
+			if terrain then
+				terrain.WaterWaveSize = 0
+				terrain.WaterWaveSpeed = 0
+				terrain.WaterReflectance = 0
+				terrain.WaterTransparency = 1
+			end
+		end
+	end)
 end
-function _0x6964.Shrink(step)
-_0x6964.SetRadius(_0x8FA6.Aim.SmallFovRadius - (step or _0x8FA6.Aim.SmallFovStep))
-end
-local _0x4D65 = {}
-function _0x4D65.GetRadius()
-return math.clamp(tonumber(_0x8FA6.SilentAim.FovRadius) or 175, 25, 260)
-end
-function _0x4D65.SetRadius(newRadius)
-_0x8FA6.SilentAim.FovRadius = math.clamp(math.floor(tonumber(newRadius) or 175), 25, 260)
-_0x7B28.NotifySync()
-end
-function _0x4D65.Grow(step)
-_0x4D65.SetRadius(_0x8FA6.SilentAim.FovRadius + (step or _0x8FA6.SilentAim.FovStep))
-end
-function _0x4D65.Shrink(step)
-_0x4D65.SetRadius(_0x8FA6.SilentAim.FovRadius - (step or _0x8FA6.SilentAim.FovStep))
-end
-local _0x6AF2 = {}
-function _0x6AF2.ApplyStrong()
-_0x8FA6.SilentAim.StrongMode = true
-_0x8FA6.SilentAim.RequireDetectionFov = false
-_0x8FA6.SilentAim.FovRadius = 175
-_0x8FA6.SilentAim.HitChance = 100
-_0x8FA6.SilentAim.RequireWallCheck = false
-_0x8FA6.SilentAim.RequireDeadCheck = true
-_0x8FA6.SilentAim.UsePrediction = true
-_0x8FA6.SilentAim.PredictionFactor = 0.135
-_0x8FA6.SilentAim.HookMouse = true
-_0x8FA6.SilentAim.HookNamecall = true
-_0x8FA6.Aim.MaxDistanceStuds = 500
-_0x7B28.NotifySync()
-end
-local _0xD5FC = {}
-function _0xD5FC.ApplyPercent(pct)
-local _0x1CE0 = math.clamp(tonumber(pct) or 35, 5, 100)
-_0x8FA6.Aim.HardnessPercent = _0x1CE0
-_0x8FA6.Aim.Smoothness = math.clamp(_0x1CE0 / 100, 0.05, 1.0)
-if _0x1CE0 <= 20 then
-_0x8FA6.Aim.HardnessPreset =string.char(83,111,102,116)elseif _0x1CE0 <= 45 then
-_0x8FA6.Aim.HardnessPreset =string.char(77,101,100,105,117,109)elseif _0x1CE0 <= 75 then
-_0x8FA6.Aim.HardnessPreset =string.char(72,97,114,100)else
-_0x8FA6.Aim.HardnessPreset =string.char(83,110,97,112)end
-_0x7B28.NotifySync()
-end
-function _0xD5FC.ApplyPreset(presetName)
-local _0xAF45 = {
-Soft = { pct = 18, turn = 450 },
-Medium = { pct = 35, turn = 850 },
-Hard = { pct = 65, turn = 1500 },
-Snap = { pct = 95, turn = 2600 }
+
+-- ============================================================================
+-- 4. CONTROLLER-BUTTON-SELECTOR & SICHERER INPUT
+-- ============================================================================
+local InputLayer = {
+	StickMove = Vector2.zero,
+	StickLook = Vector2.zero,
+	FilteredLook = Vector2.zero,
+	LastManualInputTime = 0,
+	ListeningTarget = nil,
+	Callbacks = {}
 }
-local _0xD694 = _0xAF45[presetName] or _0xAF45.Medium
-_0x8FA6.Aim.HardnessPreset = presetName
-_0x8FA6.Aim.HardnessPercent = _0xD694.pct
-_0x8FA6.Aim.Smoothness = math.clamp(_0xD694.pct / 100, 0.05, 1.0)
-_0x8FA6.Input.MaxTurnRateDegPerSec = _0xD694.turn
-_0x7B28.NotifySync()
+
+function InputLayer.On(eventName, fn)
+	InputLayer.Callbacks[eventName] = InputLayer.Callbacks[eventName] or {}
+	table.insert(InputLayer.Callbacks[eventName], fn)
 end
-local _0x8C4E = {}
-function _0x8C4E.SetEnabled(enabled)
-_0x8FA6.Aim.Enabled = (enabled == true) and (not _0x8FA6.PanicDisabled)
-_0x7B28.NotifySync()
+
+function InputLayer.Emit(eventName, ...)
+	local list = InputLayer.Callbacks[eventName]
+	if not list then return end
+	for _, fn in ipairs(list) do
+		pcall(fn, ...)
+	end
 end
-local _0xC829 = {
-LastStompTime = 0,
-CachedRemotes = {},
-LastRemoteScan = 0,
-PayloadIndex = 1
+
+function InputLayer.StartListening(slotName)
+	InputLayer.ListeningTarget = slotName
+	ContextGuard.NotifySync()
+end
+
+function InputLayer.IsAimKeyActive()
+	if not Config.Aim.RequireHoldKey then
+		return true
+	end
+	local key = Config.Input.SelectedAimButton
+	if not key or key == Enum.KeyCode.Unknown then
+		key = Config.Aim.HoldGamepadButton
+	end
+	if not key or key == Enum.KeyCode.Unknown then
+		return false
+	end
+	local held = false
+	pcall(function()
+		held = UserInputService:IsGamepadButtonDown(Enum.UserInputType.Gamepad1, key)
+	end)
+	return held
+end
+
+function InputLayer.Update(dt)
+	local rawMove = Vector2.zero
+	local rawLook = Vector2.zero
+
+	pcall(function()
+		for _, state in ipairs(UserInputService:GetGamepadState(Enum.UserInputType.Gamepad1)) do
+			if state.KeyCode == Enum.KeyCode.Thumbstick1 then
+				rawMove = Vector2.new(state.Position.X, state.Position.Y)
+			elseif state.KeyCode == Enum.KeyCode.Thumbstick2 then
+				rawLook = Vector2.new(state.Position.X, state.Position.Y)
+			end
+		end
+	end)
+
+	local dz = Config.Input.RadialDeadzone
+	local moveDead = MathEngine.ApplyRadialDeadzone(rawMove, dz)
+	local lookDead = MathEngine.ApplyRadialDeadzone(rawLook, dz)
+
+	InputLayer.StickMove = Vector2.new(
+		MathEngine.ApplyCurve(moveDead.X, Config.Input.CurveType, Config.Input.CurveExponent),
+		MathEngine.ApplyCurve(moveDead.Y, Config.Input.CurveType, Config.Input.CurveExponent)
+	)
+	InputLayer.StickLook = Vector2.new(
+		MathEngine.ApplyCurve(lookDead.X, Config.Input.CurveType, Config.Input.CurveExponent),
+		MathEngine.ApplyCurve(lookDead.Y, Config.Input.CurveType, Config.Input.CurveExponent)
+	)
+
+	local alpha = math.clamp(Config.Input.AntiJitterAlpha * math.clamp((dt or (1 / 60)) * 60, 0.25, 2.0), 0.05, 1.0)
+	InputLayer.FilteredLook = InputLayer.FilteredLook:Lerp(InputLayer.StickLook, alpha)
+
+	if InputLayer.StickMove.Magnitude > Config.Input.ManualInputThreshold or InputLayer.StickLook.Magnitude > Config.Input.ManualInputThreshold then
+		InputLayer.LastManualInputTime = os.clock()
+	end
+end
+
+function InputLayer.IsManualInputActive()
+	return Config.Input.PauseOnManualInput and ((os.clock() - InputLayer.LastManualInputTime) < 0.22)
+end
+
+UserInputService.InputBegan:Connect(function(input)
+	if not input or input.UserInputType ~= Enum.UserInputType.Gamepad1 then return end
+	if not input.KeyCode or input.KeyCode == Enum.KeyCode.Unknown then return end
+	if input.KeyCode == Enum.KeyCode.Thumbstick1 or input.KeyCode == Enum.KeyCode.Thumbstick2 then
+		return
+	end
+
+	if InputLayer.ListeningTarget then
+		local slot = InputLayer.ListeningTarget
+		InputLayer.ListeningTarget = nil
+		Config.AllowControllerHotkeys = true
+		if slot == "Aim" then
+			Config.Input.SelectedAimButton = input.KeyCode
+			Config.Input.ControllerBindings.ToggleAim = input.KeyCode
+		elseif slot == "Menu" then
+			Config.Input.SelectedMenuButton = input.KeyCode
+			Config.Input.ControllerBindings.ToggleMenu = input.KeyCode
+		end
+		ContextGuard.NotifySync()
+		return
+	end
+
+	if not Config.AllowControllerHotkeys then return end
+
+	local b = Config.Input.ControllerBindings
+	if b.ToggleMenu ~= Enum.KeyCode.Unknown and input.KeyCode == b.ToggleMenu then
+		InputLayer.Emit("ToggleMenu")
+	elseif b.PrevTab ~= Enum.KeyCode.Unknown and input.KeyCode == b.PrevTab then
+		InputLayer.Emit("PrevTab")
+	elseif b.NextTab ~= Enum.KeyCode.Unknown and input.KeyCode == b.NextTab then
+		InputLayer.Emit("NextTab")
+	elseif b.ToggleAim ~= Enum.KeyCode.Unknown and input.KeyCode == b.ToggleAim then
+		InputLayer.Emit("ToggleAim")
+	elseif b.ToggleFreecam ~= Enum.KeyCode.Unknown and input.KeyCode == b.ToggleFreecam then
+		InputLayer.Emit("ToggleFreecam")
+	elseif b.PanicKillswitch ~= Enum.KeyCode.Unknown and input.KeyCode == b.PanicKillswitch then
+		InputLayer.Emit("PanicKillswitch")
+	end
+end)
+
+-- ============================================================================
+-- 5. ZIELFILTER (WALL CHECK + DEAD CHECK + FOV DETECTION)
+-- ============================================================================
+local TargetEngine = {
+	CurrentTarget = nil,
+	LockedUntil = 0,
+	LastSeenAt = 0,
+	LastSeenByUserId = {}
 }
-function _0xC829.FindStompRemotes()
-local _0x36AB = os.clock()
-if #_0xC829.CachedRemotes > 0 and (_0x36AB - _0xC829.LastRemoteScan) < 4 then
-return _0xC829.CachedRemotes
+
+local function getViewportCenter(cam)
+	local vp = cam and cam.ViewportSize or Vector2.new(800, 600)
+	if vp.X <= 1 or vp.Y <= 1 then
+		return Vector2.new(400, 300)
+	end
+	return Vector2.new(vp.X * 0.5, vp.Y * 0.5)
 end
-_0xC829.LastRemoteScan = _0x36AB
-table.clear(_0xC829.CachedRemotes)
-local _0x5FBD = {string.char(109,97,105,110,101,118,101,110,116),string.char(115,116,111,109,112),string.char(97,99,116,105,111,110),string.char(99,111,109,98,97,116),string.char(114,101,109,111,116,101),string.char(101,118,101,110,116),string.char(107,101,121),string.char(105,110,112,117,116)}
-local _0xE32D = {}
-local function _0xDDC7(obj)
-if obj and obj:IsA(string.char(82,101,109,111,116,101,69,118,101,110,116)) and not _0xE32D[obj] then
-_0xE32D[obj] = true
-table.insert(_0xC829.CachedRemotes, obj)
+
+local function isSameTeam(player, teamCheckEnabled)
+	if not teamCheckEnabled then return false end
+	local me = Players.LocalPlayer
+	if not me or not me.Team or not player.Team then return false end
+	return me.Team == player.Team
 end
+
+local function isCharacterAlive(character, enabled)
+	if not enabled then return true end
+	if not character or not character.Parent then return false end
+	local hum = character:FindFirstChildOfClass("Humanoid")
+	if not hum or not hum.Parent then return false end
+	if hum.Health <= 0 then return false end
+	local stateOk = true
+	pcall(function()
+		if hum:GetState() == Enum.HumanoidStateType.Dead then
+			stateOk = false
+		end
+	end)
+	return stateOk
 end
-local _0xB976 = _0x021A:FindFirstChild(string.char(77,97,105,110,69,118,101,110,116))
-if _0xB976 and _0xB976:IsA(string.char(82,101,109,111,116,101,69,118,101,110,116)) then
-_0xDDC7(_0xB976)
+
+local function getValidAnchor(character, preferredName)
+	if not character or not character.Parent then return nil end
+	local preferred = preferredName and character:FindFirstChild(preferredName)
+	if preferred and preferred:IsA("BasePart") and preferred.Parent then
+		return preferred
+	end
+	local head = character:FindFirstChild("Head")
+	if head and head:IsA("BasePart") and head.Parent then
+		return head
+	end
+	local hrp = character:FindFirstChild("HumanoidRootPart")
+	if hrp and hrp:IsA("BasePart") and hrp.Parent then
+		return hrp
+	end
+	for _, child in ipairs(character:GetChildren()) do
+		if child:IsA("BasePart") then
+			return child
+		end
+	end
+	return nil
 end
-for _0x66C2, _0x1A07 in ipairs({ _0x021A, workspace }) do
-for _0x66C2, obj in ipairs(_0x1A07:GetDescendants()) do
-if obj:IsA(string.char(82,101,109,111,116,101,69,118,101,110,116)) then
-local _0x240F = string.lower(obj.Name)
-for _0x66C2, kw in ipairs(_0x5FBD) do
-if string.find(_0x240F, kw, 1, true) then
-_0xDDC7(obj)
-break
+
+local function passesWallCheck(cam, targetPos, targetChar, enabled)
+	if not enabled then return true end
+	local localChar = Players.LocalPlayer and Players.LocalPlayer.Character
+	local ok, hit = pcall(function()
+		local params = RaycastParams.new()
+		params.FilterType = Enum.RaycastFilterType.Exclude
+		params.IgnoreWater = true
+		local excl = {}
+		if localChar then table.insert(excl, localChar) end
+		if targetChar then table.insert(excl, targetChar) end
+		params.FilterDescendantsInstances = excl
+		return workspace:Raycast(cam.CFrame.Position, targetPos - cam.CFrame.Position, params)
+	end)
+	if not ok then return false end
+	return hit == nil
 end
+
+function TargetEngine.CheckFov(worldPos, fovRadius, enabled)
+	local cam = ContextGuard.GetCamera()
+	if not cam or typeof(worldPos) ~= "Vector3" then
+		return false, math.huge, Vector2.zero
+	end
+	local ok, screenPos, onScreen = pcall(function()
+		return cam:WorldToViewportPoint(worldPos)
+	end)
+	if not ok or not screenPos or not onScreen or screenPos.Z <= 0 then
+		return false, math.huge, Vector2.zero
+	end
+	local pos2D = Vector2.new(screenPos.X, screenPos.Y)
+	local distPx = (pos2D - getViewportCenter(cam)).Magnitude
+	if not enabled then
+		return true, distPx, pos2D
+	end
+	return distPx <= math.max(1, fovRadius), distPx, pos2D
 end
+
+function TargetEngine.PassesAllGates(cam, player, char, part, worldPos, fovRadius, wallEnabled, deadEnabled, fovEnabled, teamCheckEnabled)
+	if not player or player == Players.LocalPlayer or not player.Parent then
+		return false, math.huge, Vector2.zero, math.huge
+	end
+	if isSameTeam(player, teamCheckEnabled) then
+		return false, math.huge, Vector2.zero, math.huge
+	end
+	if not isCharacterAlive(char, deadEnabled) then
+		return false, math.huge, Vector2.zero, math.huge
+	end
+	if not part or not part.Parent then
+		return false, math.huge, Vector2.zero, math.huge
+	end
+
+	local worldDist = (worldPos - cam.CFrame.Position).Magnitude
+	if worldDist > Config.Aim.MaxDistanceStuds then
+		return false, math.huge, Vector2.zero, worldDist
+	end
+
+	if not passesWallCheck(cam, worldPos, char, wallEnabled) then
+		return false, math.huge, Vector2.zero, worldDist
+	end
+
+	local insideFov, pxDist, pos2D = TargetEngine.CheckFov(worldPos, fovRadius, fovEnabled)
+	if not insideFov then
+		return false, pxDist, pos2D, worldDist
+	end
+
+	return true, pxDist, pos2D, worldDist
 end
+
+function TargetEngine.SweepCaches(now)
+	if (now - ContextGuard.LastSweep) < Config.Watchdog.CacheSweepInterval then
+		return
+	end
+	ContextGuard.LastSweep = now
+	for uid, ts in pairs(TargetEngine.LastSeenByUserId) do
+		if (now - ts) > Config.Watchdog.MaxCacheAgeSeconds then
+			TargetEngine.LastSeenByUserId[uid] = nil
+		end
+	end
+	if TargetEngine.LockedUntil > (now + Config.Watchdog.MaxLockSeconds) then
+		TargetEngine.LockedUntil = now + Config.Watchdog.MaxLockSeconds
+	end
 end
+
+function TargetEngine.FindBestTarget(opts)
+	local cam = ContextGuard.GetCamera()
+	if not cam then return nil end
+
+	local fovRadius = opts.FovRadius or SmallFovController.GetEffectiveRadius()
+	local wallEnabled = (opts.WallCheck ~= nil) and opts.WallCheck or false
+	local deadEnabled = (opts.DeadCheck ~= nil) and opts.DeadCheck or false
+	local fovEnabled = (opts.FovCheck ~= nil) and opts.FovCheck or false
+	local teamEnabled = (opts.TeamCheck ~= nil) and opts.TeamCheck or false
+	local anchorName = opts.AnchorPart or Config.Aim.AnchorPart
+	local usePred = (opts.UsePrediction == true)
+	local predFactor = opts.PredictionFactor or Config.Aim.PredictionScale
+	local gravDrop = opts.GravityDrop or 0
+
+	local me = Players.LocalPlayer
+	local now = os.clock()
+	local best = nil
+
+	for _, plr in ipairs(Players:GetPlayers()) do
+		if plr ~= me and plr.Parent then
+			local char = plr.Character
+			local part = getValidAnchor(char, anchorName)
+			if part then
+				local worldPos = MathEngine.PredictDaHoodPosition(part, usePred, predFactor, gravDrop)
+				local okTarget, pxDist, pos2D, worldDist = TargetEngine.PassesAllGates(
+					cam, plr, char, part, worldPos, fovRadius, wallEnabled, deadEnabled, fovEnabled, teamEnabled
+				)
+				if okTarget then
+					local normScreen = pxDist / math.max(1, fovRadius)
+					local normWorld = math.clamp(worldDist / math.max(1, Config.Aim.MaxDistanceStuds), 0, 1)
+					local score = (Config.Aim.TargetMode == "ClosestWorld" and normWorld)
+						or (Config.Aim.TargetMode == "Weighted" and (normScreen * 0.7 + normWorld * 0.3))
+						or normScreen
+
+					TargetEngine.LastSeenByUserId[plr.UserId] = now
+					if not best or score < best.Score then
+						best = {
+							Player = plr,
+							UserId = plr.UserId,
+							Character = char,
+							Part = part,
+							WorldPos = worldPos,
+							ScreenPos = pos2D,
+							PxDist = pxDist,
+							WorldDist = worldDist,
+							Score = score,
+							UpdatedAt = now
+						}
+					end
+				end
+			end
+		end
+	end
+
+	return best
 end
-return _0xC829.CachedRemotes
+
+function TargetEngine.Step()
+	local now = os.clock()
+	TargetEngine.SweepCaches(now)
+
+	if Config.PanicDisabled then
+		TargetEngine.CurrentTarget = nil
+		return nil
+	end
+
+	local cam = ContextGuard.GetCamera()
+	if not cam then
+		TargetEngine.CurrentTarget = nil
+		return nil
+	end
+
+	if TargetEngine.CurrentTarget and ((now - TargetEngine.LastSeenAt) > Config.Watchdog.StaleTargetSeconds) then
+		TargetEngine.CurrentTarget = nil
+		TargetEngine.LockedUntil = 0
+	end
+
+	local activeFov = SmallFovController.GetEffectiveRadius()
+	local enforceFov = Config.Aim.RequireSmallFovOnly or Config.Aim.RequireFovCheck
+
+	local best = TargetEngine.FindBestTarget({
+		FovRadius = activeFov,
+		WallCheck = Config.Aim.RequireWallCheck,
+		DeadCheck = Config.Aim.RequireDeadCheck,
+		FovCheck = enforceFov,
+		TeamCheck = Config.Aim.TeamCheck,
+		AnchorPart = Config.Aim.AnchorPart,
+		UsePrediction = Config.Aim.UsePrediction,
+		PredictionFactor = Config.Aim.PredictionScale
+	})
+
+	if Config.Aim.StickyLock and TargetEngine.CurrentTarget then
+		local curPlr = TargetEngine.CurrentTarget.Player
+		local curChar = curPlr and curPlr.Parent and curPlr.Character
+		local curPart = curChar and getValidAnchor(curChar, Config.Aim.AnchorPart)
+		local maxLockEnd = math.min(TargetEngine.LockedUntil, now + Config.Watchdog.MaxLockSeconds)
+
+		if curPart and now < maxLockEnd then
+			local curPos = MathEngine.PredictDaHoodPosition(curPart, Config.Aim.UsePrediction, Config.Aim.PredictionScale, 0)
+			local okTarget, pxDist, pos2D, wDist = TargetEngine.PassesAllGates(
+				cam, curPlr, curChar, curPart, curPos, activeFov,
+				Config.Aim.RequireWallCheck, Config.Aim.RequireDeadCheck, enforceFov, Config.Aim.TeamCheck
+			)
+			if okTarget then
+				local curScore = pxDist / math.max(1, activeFov)
+				if not best or best.Player == curPlr or (curScore - best.Score) <= Config.Aim.SwitchThreshold then
+					TargetEngine.LastSeenAt = now
+					TargetEngine.CurrentTarget = {
+						Player = curPlr,
+						UserId = curPlr.UserId,
+						Character = curChar,
+						Part = curPart,
+						WorldPos = curPos,
+						ScreenPos = pos2D,
+						PxDist = pxDist,
+						WorldDist = wDist,
+						Score = curScore,
+						UpdatedAt = now
+					}
+					return TargetEngine.CurrentTarget
+				end
+			end
+		end
+	end
+
+	if best then
+		TargetEngine.CurrentTarget = best
+		TargetEngine.LastSeenAt = now
+		local capLock = math.min(Config.Aim.LockDuration, Config.Watchdog.MaxLockSeconds)
+		TargetEngine.LockedUntil = now + math.max(0.05, capLock)
+	else
+		TargetEngine.CurrentTarget = nil
+	end
+
+	return TargetEngine.CurrentTarget
 end
-local function _0x7D86(_0x96C2, _0x34A1)
-if not _0x96C2 or not _0x34A1 then return false end
-if _0x34A1.Health <= 0 then return false end
-if _0x34A1.Health <= 20 then
-return true
-end
-local _0xC211 = _0x96C2:FindFirstChild(string.char(66,111,100,121,69,102,102,101,99,116,115))
-if _0xC211 then
-for _0x66C2, child in ipairs(_0xC211:GetChildren()) do
-local _0xBA58 = string.lower(child.Name)
-if string.find(_0xBA58,string.char(107,46,111), 1, true) or string.find(_0xBA58,string.char(107,111), 1, true) or string.find(_0xBA58,string.char(107,110,111,99,107), 1, true) or string.find(_0xBA58,string.char(100,111,119,110), 1, true) then
-if child:IsA(string.char(66,111,111,108,86,97,108,117,101)) and child.Value == true then
-return true
-elseif (child:IsA(string.char(73,110,116,86,97,108,117,101)) or child:IsA(string.char(78,117,109,98,101,114,86,97,108,117,101))) and child.Value > 0 then
-return true
-end
-end
-end
-end
-for _0x66C2, attrName in ipairs({string.char(75,110,111,99,107,101,100),string.char(75,79),string.char(75,46,79),string.char(68,111,119,110,101,100),string.char(73,115,75,79)}) do
-if _0x96C2:GetAttribute(attrName) == true then
-return true
-end
-end
-local _0xDAE0 = true
-pcall(function()
-local _0x7C45 = _0x34A1:GetState()
-if _0x7C45 == Enum.HumanoidStateType.Dead or _0x7C45 == Enum.HumanoidStateType.FallingDown or _0x7C45 == Enum.HumanoidStateType.Ragdoll then
-_0xDAE0 = true
-end
-end)
-return _0xDAE0
-end
-local function _0x2B20(remote, _0xFC7A, targetRoot)
-local _0x0DB0 = {
-{string.char(83,116,111,109,112), _0xFC7A },
-{string.char(83,116,111,109,112), _0xFC7A.Character },
-{string.char(83,116,111,109,112)},
-{string.char(83,84,79,77,80)},
-{string.char(115,116,111,109,112)},
-{string.char(101)},
-{string.char(69)},
-{string.char(75,101,121),string.char(101)},
-{string.char(73,110,112,117,116),string.char(83,116,111,109,112)}
+
+-- ============================================================================
+-- 6. CRASH-SICHERES MAGIC BULLET / SILENT AIM & RAGE-OVERRIDE
+-- ============================================================================
+local CombatEngine = {
+	LastShotTime = 0,
+	CachedSilentTarget = nil,
+	ForcedRageTarget = nil,
+	CachedAt = 0,
+	InHook = false,
+	HooksInstalled = false
 }
-local _0x7D94 = _0xC829.PayloadIndex
-local _0x98B8 = _0x0DB0[_0x7D94] or _0x0DB0[1]
-_0xC829.PayloadIndex = (_0x7D94 % #_0x0DB0) + 1
-pcall(function()
-remote:FireServer(table.unpack(_0x98B8))
-end)
-if remote.Name ~=string.char(77,97,105,110,69,118,101,110,116)then
-local _0x4126 = _0x021A:FindFirstChild(string.char(77,97,105,110,69,118,101,110,116))
-if _0x4126 and _0x4126:IsA(string.char(82,101,109,111,116,101,69,118,101,110,116)) then
-pcall(function()
-_0x4126:FireServer(string.char(83,116,111,109,112), _0xFC7A)
-end)
-pcall(function()
-_0x4126:FireServer(string.char(83,116,111,109,112))
-end)
+
+local function isCallerInternal()
+	if type(checkcaller) == "function" then
+		local ok, res = pcall(checkcaller)
+		if ok then return res == true end
+	end
+	return false
 end
+
+local function safeMethodName()
+	if type(getnamecallmethod) == "function" then
+		local ok, m = pcall(getnamecallmethod)
+		if ok and type(m) == "string" then
+			return m
+		end
+	end
+	return nil
 end
-pcall(function()
-if targetRoot and targetRoot.Parent then
-local _0x08F5 = targetRoot.Parent:FindFirstChild(string.char(83,116,111,109,112,101,100)) or targetRoot.Parent:FindFirstChild(string.char(73,115,83,116,111,109,112,101,100))
-if _0x08F5 and _0x08F5:IsA(string.char(66,111,111,108,86,97,108,117,101)) then
-_0x08F5.Value = true
+
+function CombatEngine.SetForcedRageTarget(entry)
+	CombatEngine.ForcedRageTarget = entry
+	if entry then
+		CombatEngine.CachedSilentTarget = entry
+		CombatEngine.CachedAt = os.clock()
+	end
 end
+
+function CombatEngine.RefreshSilentTarget()
+	if Config.PanicDisabled then
+		CombatEngine.CachedSilentTarget = nil
+		CombatEngine.CachedAt = os.clock()
+		return nil
+	end
+
+	if Config.Rage.Enabled and Config.Rage.HitRageTargetWithoutAim and CombatEngine.ForcedRageTarget then
+		local ft = CombatEngine.ForcedRageTarget
+		if ft.Part and ft.Part.Parent and typeof(ft.WorldPos) == "Vector3" then
+			CombatEngine.CachedSilentTarget = ft
+			CombatEngine.CachedAt = os.clock()
+			return ft
+		end
+	end
+
+	if not Config.SilentAim.Enabled then
+		CombatEngine.CachedSilentTarget = nil
+		CombatEngine.CachedAt = os.clock()
+		return nil
+	end
+
+	local ok, found = pcall(function()
+		return TargetEngine.FindBestTarget({
+			FovRadius = SilentFovController.GetRadius(),
+			WallCheck = Config.SilentAim.RequireWallCheck,
+			DeadCheck = Config.SilentAim.RequireDeadCheck,
+			FovCheck = Config.SilentAim.RequireDetectionFov,
+			TeamCheck = Config.SilentAim.TeamCheck,
+			AnchorPart = Config.SilentAim.HitPart,
+			UsePrediction = Config.SilentAim.UsePrediction,
+			PredictionFactor = Config.SilentAim.PredictionFactor,
+			GravityDrop = Config.SilentAim.GravityDrop
+		})
+	end)
+
+	if ok and found and found.Part and found.Part.Parent and typeof(found.WorldPos) == "Vector3" then
+		CombatEngine.CachedSilentTarget = found
+	else
+		CombatEngine.CachedSilentTarget = nil
+	end
+	CombatEngine.CachedAt = os.clock()
+	return CombatEngine.CachedSilentTarget
 end
-end)
+
+function CombatEngine.GetSilentAimTarget()
+	if Config.PanicDisabled then
+		return nil
+	end
+
+	if Config.Rage.Enabled and Config.Rage.HitRageTargetWithoutAim then
+		local ft = CombatEngine.ForcedRageTarget
+		if ft and ft.Part and ft.Part.Parent and typeof(ft.WorldPos) == "Vector3" then
+			return ft
+		end
+	end
+
+	if not Config.SilentAim.Enabled then
+		return nil
+	end
+	local now = os.clock()
+	if (now - CombatEngine.CachedAt) > 0.03 then
+		CombatEngine.RefreshSilentTarget()
+	end
+	local t = CombatEngine.CachedSilentTarget
+	if t and t.Part and t.Part.Parent and typeof(t.WorldPos) == "Vector3" then
+		if Config.SilentAim.HitChance >= 100 or math.random(1, 100) <= Config.SilentAim.HitChance then
+			return t
+		end
+	end
+	return nil
 end
-function _0xC829.StepAutoStomp()
-if _0x8FA6.PanicDisabled or not _0x8FA6.Misc.AutoStompEnabled then return end
-local _0x36AB = os.clock()
-local _0x708B = tonumber(_0x8FA6.Misc.AutoStompCooldown) or 0.14
-if (_0x36AB - _0xC829.LastStompTime) < _0x708B then
-return
+
+local function isRedirectActive()
+	if Config.PanicDisabled then return false end
+	if Config.Rage.Enabled and Config.Rage.HitRageTargetWithoutAim and CombatEngine.ForcedRageTarget then
+		return true
+	end
+	return Config.SilentAim.Enabled == true
 end
-local _0x66C2, _0xF1A3, _0x81C1 = _0x7B28.GetLocalCharacter()
-if not _0x81C1 or not _0xF1A3 or _0xF1A3.Health <= 0 then return end
-local _0xA8F1 = tonumber(_0x8FA6.Misc.AutoStompRadius) or 10
-local _0xF0AB = nil
-local _0x038B = nil
-local _0x14CC = _0xA8F1
-for _0x66C2, _0x6058 in ipairs(_0xC75B:GetPlayers()) do
-if _0x6058 ~= _0x750F and _0x6058.Parent and _0x6058.Character then
-local _0x1A07 = _0x6058.Character:FindFirstChild(string.char(72,117,109,97,110,111,105,100,82,111,111,116,80,97,114,116)) or _0x6058.Character:FindFirstChild(string.char(85,112,112,101,114,84,111,114,115,111)) or _0x6058.Character:FindFirstChild(string.char(84,111,114,115,111))
-local _0x34A1 = _0x6058.Character:FindFirstChildOfClass(string.char(72,117,109,97,110,111,105,100))
-if _0x1A07 and _0x1A07:IsA(string.char(66,97,115,101,80,97,114,116)) and _0x34A1 and _0x34A1.Health > 0 and _0x7D86(_0x6058.Character, _0x34A1) then
-local _0xFFD1 = (_0x1A07.Position - _0x81C1.Position).Magnitude
-if _0xFFD1 <= _0x14CC then
-_0x14CC = _0xFFD1
-_0xF0AB = _0x6058
-_0x038B = _0x1A07
+
+local function redirectRayToTarget(originPos, rawDirOrRay, targetPos, isRaycast)
+	if typeof(originPos) ~= "Vector3" or typeof(targetPos) ~= "Vector3" then
+		return rawDirOrRay
+	end
+	local delta = targetPos - originPos
+	if delta.Magnitude < 1e-4 then
+		return rawDirOrRay
+	end
+	local dirUnit = delta.Unit
+	if isRaycast then
+		local len = (typeof(rawDirOrRay) == "Vector3" and rawDirOrRay.Magnitude > 1) and rawDirOrRay.Magnitude or math.max(delta.Magnitude + 10, 1000)
+		return dirUnit * len
+	else
+		local len = (typeof(rawDirOrRay) == "Ray" and rawDirOrRay.Direction.Magnitude > 1) and rawDirOrRay.Direction.Magnitude or math.max(delta.Magnitude + 10, 1000)
+		return Ray.new(originPos, dirUnit * len)
+	end
 end
+
+local function rewriteRemoteArgForTarget(val, targetPos)
+	if typeof(val) == "Vector3" then
+		if Config.SilentAim.RemoteMode == "DirectionUnit" then
+			local cam = ContextGuard.GetCamera()
+			local origin = cam and cam.CFrame.Position or targetPos
+			local d = targetPos - origin
+			return d.Magnitude > 1e-4 and d.Unit or val
+		end
+		return targetPos
+	elseif typeof(val) == "CFrame" then
+		if Config.SilentAim.RemoteMode == "LookAtCFrame" then
+			return CFrame.lookAt(val.Position, targetPos)
+		end
+		return CFrame.new(targetPos)
+	elseif type(val) == "table" then
+		local changed = false
+		for k, v in pairs(val) do
+			if typeof(v) == "Vector3" or typeof(v) == "CFrame" then
+				val[k] = rewriteRemoteArgForTarget(v, targetPos)
+				changed = true
+			elseif type(v) == "table" then
+				val[k] = rewriteRemoteArgForTarget(v, targetPos)
+			end
+		end
+		return val, changed
+	end
+	return val, false
 end
+
+function CombatEngine.InstallSafeHooks()
+	if CombatEngine.HooksInstalled then return end
+	if type(hookmetamethod) ~= "function" then return end
+	CombatEngine.HooksInstalled = true
+
+	local mouse = nil
+	pcall(function()
+		if LocalPlayer then
+			mouse = LocalPlayer:GetMouse()
+		end
+	end)
+
+	pcall(function()
+		local oldIndex
+		oldIndex = hookmetamethod(game, "__index", function(self, key)
+			if not CombatEngine.InHook and not isCallerInternal() and isRedirectActive() and Config.SilentAim.HookMouse and mouse and self == mouse then
+				if key == "Hit" or key == "Target" or key == "UnitRay" then
+					CombatEngine.InHook = true
+					local chosen = CombatEngine.GetSilentAimTarget()
+					CombatEngine.InHook = false
+					if chosen and chosen.Part and chosen.Part.Parent and typeof(chosen.WorldPos) == "Vector3" then
+						if key == "Hit" then
+							return CFrame.new(chosen.WorldPos)
+						elseif key == "Target" then
+							return chosen.Part
+						elseif key == "UnitRay" then
+							local cam = ContextGuard.GetCamera()
+							if cam then
+								local origin = cam.CFrame.Position
+								local diff = chosen.WorldPos - origin
+								if diff.Magnitude > 1e-4 then
+									return Ray.new(origin, diff.Unit)
+								end
+							end
+						end
+					end
+				end
+			end
+			return oldIndex(self, key)
+		end)
+	end)
+
+	pcall(function()
+		local oldNamecall
+		oldNamecall = hookmetamethod(game, "__namecall", function(self, ...)
+			if not CombatEngine.InHook and not isCallerInternal() and isRedirectActive() and Config.SilentAim.HookNamecall then
+				local method = safeMethodName()
+				if method == "Raycast" or method == "FindPartOnRayWithIgnoreList" or method == "FindPartOnRayWithWhitelist" or method == "FindPartOnRay" or method == "FireServer" or method == "InvokeServer" then
+					CombatEngine.InHook = true
+					local chosen = CombatEngine.GetSilentAimTarget()
+					CombatEngine.InHook = false
+
+					if chosen and typeof(chosen.WorldPos) == "Vector3" then
+						local args = { ... }
+						if method == "Raycast" and typeof(args[1]) == "Vector3" then
+							args[2] = redirectRayToTarget(args[1], args[2], chosen.WorldPos, true)
+							return oldNamecall(self, table.unpack(args))
+						elseif (method == "FindPartOnRayWithIgnoreList" or method == "FindPartOnRayWithWhitelist" or method == "FindPartOnRay") and typeof(args[1]) == "Ray" then
+							args[1] = redirectRayToTarget(args[1].Origin, args[1], chosen.WorldPos, false)
+							return oldNamecall(self, table.unpack(args))
+						elseif method == "FireServer" or method == "InvokeServer" then
+							local changed = false
+							for i, v in ipairs(args) do
+								if typeof(v) == "Vector3" or typeof(v) == "CFrame" then
+									args[i] = rewriteRemoteArgForTarget(v, chosen.WorldPos)
+									changed = true
+								elseif type(v) == "table" then
+									local updatedTbl, tblChanged = rewriteRemoteArgForTarget(v, chosen.WorldPos)
+									args[i] = updatedTbl
+									if tblChanged then changed = true end
+								end
+							end
+							if changed then
+								return oldNamecall(self, table.unpack(args))
+							end
+						end
+					end
+				end
+			end
+			return oldNamecall(self, ...)
+		end)
+	end)
 end
+
+function CombatEngine.Step(dt, target)
+	if Config.PanicDisabled or not Config.Aim.Enabled then return end
+	local cam = ContextGuard.GetCamera()
+	if not cam or not target then return end
+
+	local activeFov = SmallFovController.GetEffectiveRadius()
+	local enforceFov = Config.Aim.RequireSmallFovOnly or Config.Aim.RequireFovCheck
+
+	local okTarget, pxDist = TargetEngine.PassesAllGates(
+		cam, target.Player, target.Character, target.Part, target.WorldPos,
+		activeFov, Config.Aim.RequireWallCheck, Config.Aim.RequireDeadCheck, enforceFov, Config.Aim.TeamCheck
+	)
+	if not okTarget then
+		TargetEngine.CurrentTarget = nil
+		return
+	end
+
+	if not InputLayer.IsAimKeyActive() or InputLayer.IsManualInputActive() then
+		return
+	end
+	if pxDist <= Config.Aim.DeadzonePx then
+		return
+	end
+
+	pcall(function()
+		local camPos = cam.CFrame.Position
+		local goal = CFrame.lookAt(camPos, target.WorldPos)
+		local hardnessRatio = math.clamp(Config.Aim.HardnessPercent / 100, 0.05, 1.0)
+		local blended = cam.CFrame:Lerp(goal, hardnessRatio)
+
+		local maxStepRad = math.rad(Config.Input.MaxTurnRateDegPerSec * math.clamp(dt or (1 / 60), 1 / 240, 0.1))
+		local curLook = cam.CFrame.LookVector
+		local nextLook = blended.LookVector
+		local angle = math.acos(math.clamp(curLook:Dot(nextLook), -1, 1))
+		if angle > maxStepRad and angle > 1e-5 then
+			nextLook = curLook:Lerp(nextLook, maxStepRad / angle).Unit
+		end
+
+		cam.CFrame = CFrame.lookAt(camPos, camPos + nextLook)
+	end)
 end
-if not _0xF0AB or not _0x038B then return end
-local _0x1244 = _0xC829.FindStompRemotes()
-if #_0x1244 == 0 then return end
-_0xC829.LastStompTime = _0x36AB
-pcall(function()
-if (_0x038B.Position - _0x81C1.Position).Magnitude > 2.5 then
-_0x81C1.CFrame = CFrame.new(_0x038B.Position + Vector3.new(0, 1.8, 0))
-end
-end)
-for i = 1, math.min(#_0x1244, 3) do
-_0x2B20(_0x1244[i], _0xF0AB, _0x038B)
-end
-end
-function _0xC829.RunAdonisScript()
-_0x8FA6.Misc.AdonisLastStatus =string.char(76,97,101,117,102,116,46,46,46)_0x7B28.NotifySync()
-task.spawn(function()
-local _0xDD80, _0x550C = pcall(function()
-local _0x2E90 = game:HttpGet(_0x8FA6.Misc.AdonisUrl, true)
-local _0xBCCC = loadstring(_0x2E90)
-if type(_0xBCCC) ==string.char(102,117,110,99,116,105,111,110)then
-_0xBCCC()
-else
-error(string.char(108,111,97,100,115,116,114,105,110,103,32,114,101,116,117,114,110,101,100,32,110,111,110,45,102,117,110,99,116,105,111,110))
-end
-end)
-if _0xDD80 then
-_0x8FA6.Misc.AdonisExecuted = true
-_0x8FA6.Misc.AdonisLastStatus =string.char(71,101,115,116,97,114,116,101,116,32,40,79,75,41)else
-_0x8FA6.Misc.AdonisLastStatus =string.char(70,101,104,108,101,114,58,32).. tostring(_0x550C):sub(1, 28)
-end
-_0x7B28.NotifySync()
-end)
-end
-workspace:GetPropertyChangedSignal(string.char(67,117,114,114,101,110,116,67,97,109,101,114,97)):Connect(function()
-_0x7B28.Camera = workspace.CurrentCamera
-end)local _0xF903 = {}
-function _0xF903.SmoothStep(_0x07D5)
-_0x07D5 = math.clamp(_0x07D5, 0, 1)
-return _0x07D5 * _0x07D5 * (3 - 2 * _0x07D5)
-end
-function _0xF903.ApplyCurve(_0xA6F7, curveType, expVal)
-local _0xF6A0 = _0xA6F7 < 0 and -1 or 1
-local _0x5826 = math.clamp(math.abs(_0xA6F7), 0, 1)
-if curveType ==string.char(76,105,110,101,97,114)then
-return _0xF6A0 * _0x5826
-elseif curveType ==string.char(83,109,111,111,116,104,83,116,101,112)then
-return _0xF6A0 * _0xF903.SmoothStep(_0x5826)
-else
-return _0xF6A0 * (_0x5826 ^ (expVal or 1.65))
-end
-end
-function _0xF903.ApplyRadialDeadzone(vec2, deadzone)
-local _0x5826 = vec2.Magnitude
-if _0x5826 <= deadzone then
-return Vector2.zero
-end
-local _0x1B0C = (_0x5826 - deadzone) / math.max(1e-5, (1 - deadzone))
-return vec2.Unit * math.clamp(_0x1B0C, 0, 1)
-end
-function _0xF903.PredictDaHoodPosition(_0xD6FD, _0xCC4D, _0x1D12, gravityDrop)
-if not _0xD6FD or not _0xD6FD.Parent then return Vector3.zero end
-local _0x4641 = _0xD6FD.Position
-if not _0xCC4D then
-return _0x4641
-end
-local _0x3726 = Vector3.zero
-pcall(function()
-_0x3726 = _0xD6FD.AssemblyLinearVelocity or _0xD6FD.Velocity or Vector3.zero
-end)
-local _0xD485 = tonumber(_0x1D12) or 0.135
-local _0x31C9 = tonumber(gravityDrop) or 0
-local _0x8C92 = _0x4641 + (_0x3726 * _0xD485)
-if _0x31C9 ~= 0 then
-_0x8C92 = _0x8C92 + Vector3.new(0, _0x31C9 * (_0xD485 * _0xD485), 0)
-end
-return _0x8C92
-end
-local _0x2A58 = {}
-function _0x2A58.Apply(enable)
-_0x8FA6.Potato.Enabled = enable
-if not enable then return end
-pcall(function()
-if _0x8FA6.Potato.DisableShadows then
-_0x54A5.GlobalShadows = false
-end
-if _0x8FA6.Potato.DisableEffects then
-for _0x66C2, inst in ipairs(_0x54A5:GetDescendants()) do
-if inst:IsA(string.char(80,111,115,116,69,102,102,101,99,116)) or inst:IsA(string.char(65,116,109,111,115,112,104,101,114,101)) or inst:IsA(string.char(83,107,121)) then
-inst.Enabled = false
-end
-end
-end
-if _0x8FA6.Potato.DisableParticles then
-for _0x66C2, obj in ipairs(workspace:GetDescendants()) do
-if obj:IsA(string.char(80,97,114,116,105,99,108,101,69,109,105,116,116,101,114)) or obj:IsA(string.char(84,114,97,105,108)) or obj:IsA(string.char(66,101,97,109)) then
-obj.Enabled = false
-end
-end
-end
-if _0x8FA6.Potato.FlattenWater then
-local _0x3483 = workspace:FindFirstChildOfClass(string.char(84,101,114,114,97,105,110))
-if _0x3483 then
-_0x3483.WaterWaveSize = 0
-_0x3483.WaterWaveSpeed = 0
-_0x3483.WaterReflectance = 0
-_0x3483.WaterTransparency = 1
-end
-end
-end)
-endlocal _0x516B = {
-StickMove = Vector2.zero,
-StickLook = Vector2.zero,
-FilteredLook = Vector2.zero,
-LastManualInputTime = 0,
-ListeningTarget = nil,
-Callbacks = {}
+
+-- ============================================================================
+-- RAGE KILLING ENGINE (20 RADIUS · ULTRA-SPIN · OHNE DRUECKEN AUF SACHEN)
+-- ============================================================================
+local RageEngine = {
+	Angle = 0,
+	LastAttack = 0
 }
-function _0x516B.On(eventName, _0xBCCC)
-_0x516B.Callbacks[eventName] = _0x516B.Callbacks[eventName] or {}
-table.insert(_0x516B.Callbacks[eventName], _0xBCCC)
+
+function RageEngine.GetServerPlayers()
+	local list = {}
+	for _, plr in ipairs(Players:GetPlayers()) do
+		if plr ~= LocalPlayer and plr.Parent then
+			table.insert(list, plr)
+		end
+	end
+	table.sort(list, function(a, b)
+		return string.lower(a.Name) < string.lower(b.Name)
+	end)
+	return list
 end
-function _0x516B.Emit(eventName, ...)
-local _0x4F5D = _0x516B.Callbacks[eventName]
-if not _0x4F5D then return end
-for _0x66C2, _0xBCCC in ipairs(_0x4F5D) do
-pcall(_0xBCCC, ...)
+
+function RageEngine.GetSelectedPlayer()
+	if Config.Rage.SelectedUserId then
+		for _, plr in ipairs(Players:GetPlayers()) do
+			if plr ~= LocalPlayer and plr.UserId == Config.Rage.SelectedUserId and plr.Parent then
+				Config.Rage.SelectedName = plr.Name
+				return plr
+			end
+		end
+	end
+
+	local list = RageEngine.GetServerPlayers()
+	if #list > 0 then
+		Config.Rage.SelectedUserId = list[1].UserId
+		Config.Rage.SelectedName = list[1].Name
+		return list[1]
+	end
+
+	Config.Rage.SelectedUserId = nil
+	Config.Rage.SelectedName = "Kein Ziel"
+	return nil
 end
+
+function RageEngine.CycleTarget()
+	local list = RageEngine.GetServerPlayers()
+	if #list == 0 then
+		Config.Rage.SelectedUserId = nil
+		Config.Rage.SelectedName = "Kein Ziel"
+		CombatEngine.SetForcedRageTarget(nil)
+		ContextGuard.NotifySync()
+		return nil
+	end
+
+	local nextIdx = 1
+	for i, plr in ipairs(list) do
+		if plr.UserId == Config.Rage.SelectedUserId then
+			nextIdx = (i % #list) + 1
+			break
+		end
+	end
+
+	local chosen = list[nextIdx]
+	Config.Rage.SelectedUserId = chosen.UserId
+	Config.Rage.SelectedName = chosen.Name
+	ContextGuard.NotifySync()
+	return chosen
 end
-function _0x516B.StartListening(slotName)
-_0x516B.ListeningTarget = slotName
-_0x7B28.NotifySync()
+
+local function performRageAttack(myChar)
+	pcall(function()
+		if myChar then
+			local tool = myChar:FindFirstChildOfClass("Tool")
+			if tool and type(tool.Activate) == "function" then
+				tool:Activate()
+			end
+		end
+	end)
 end
-function _0x516B.IsAimKeyActive()
-if not _0x8FA6.Aim.RequireHoldKey then
-return true
+
+function RageEngine.Step(dt)
+	if Config.PanicDisabled or not Config.Rage.Enabled then
+		CombatEngine.SetForcedRageTarget(nil)
+		return
+	end
+
+	local targetPlr = RageEngine.GetSelectedPlayer()
+	if not targetPlr or not targetPlr.Character then
+		CombatEngine.SetForcedRageTarget(nil)
+		return
+	end
+
+	local targetPart = getValidAnchor(targetPlr.Character, Config.SilentAim.HitPart)
+	if not targetPart or not targetPart.Parent then
+		CombatEngine.SetForcedRageTarget(nil)
+		return
+	end
+
+	local predPos = MathEngine.PredictDaHoodPosition(
+		targetPart,
+		Config.SilentAim.UsePrediction,
+		Config.SilentAim.PredictionFactor,
+		Config.SilentAim.GravityDrop
+	)
+
+	if Config.Rage.HitRageTargetWithoutAim then
+		CombatEngine.InstallSafeHooks()
+		CombatEngine.SetForcedRageTarget({
+			Player = targetPlr,
+			UserId = targetPlr.UserId,
+			Character = targetPlr.Character,
+			Part = targetPart,
+			WorldPos = predPos,
+			UpdatedAt = os.clock()
+		})
+	else
+		CombatEngine.SetForcedRageTarget(nil)
+	end
+
+	local myChar, myHum, myRoot = ContextGuard.GetLocalCharacter()
+	if not myChar or not myHum or not myRoot then
+		return
+	end
+
+	local radius = tonumber(Config.Rage.OrbitRadius) or 20
+	local spinSpeed = tonumber(Config.Rage.SpinSpeed) or 65
+	local heightOff = tonumber(Config.Rage.HeightOffset) or 2
+
+	RageEngine.Angle = (RageEngine.Angle + spinSpeed * dt) % (math.pi * 2)
+
+	local centerPos = targetPart.Position
+	local offsetX = math.cos(RageEngine.Angle) * radius
+	local offsetZ = math.sin(RageEngine.Angle) * radius
+	local orbitPos = Vector3.new(centerPos.X + offsetX, centerPos.Y + heightOff, centerPos.Z + offsetZ)
+
+	pcall(function()
+		myRoot.AssemblyLinearVelocity = Vector3.zero
+		myRoot.AssemblyAngularVelocity = Vector3.zero
+		if Config.Rage.FaceTarget then
+			myRoot.CFrame = CFrame.lookAt(orbitPos, centerPos)
+		else
+			myRoot.CFrame = CFrame.new(orbitPos) * CFrame.Angles(0, RageEngine.Angle, 0)
+		end
+	end)
+
+	if Config.Rage.AutoKill then
+		local now = os.clock()
+		if (now - RageEngine.LastAttack) >= (tonumber(Config.Rage.KillInterval) or 0.08) then
+			RageEngine.LastAttack = now
+			performRageAttack(myChar)
+		end
+	end
 end
-local _0x652D = _0x8FA6.Input.SelectedAimButton
-if not _0x652D or _0x652D == Enum.KeyCode.Unknown then
-_0x652D = _0x8FA6.Aim.HoldGamepadButton
-end
-if not _0x652D or _0x652D == Enum.KeyCode.Unknown then
-return false
-end
-local _0xB57B = false
-pcall(function()
-_0xB57B = _0x51F6:IsGamepadButtonDown(Enum.UserInputType.Gamepad1, _0x652D)
-end)
-return _0xB57B
-end
-function _0x516B.Update(dt)
-local _0x2A49 = Vector2.zero
-local _0xA6A7 = Vector2.zero
-pcall(function()
-for _0x66C2, _0x8E50 in ipairs(_0x51F6:GetGamepadState(Enum.UserInputType.Gamepad1)) do
-if _0x8E50.KeyCode == Enum.KeyCode.Thumbstick1 then
-_0x2A49 = Vector2.new(_0x8E50.Position.X, _0x8E50.Position.Y)
-elseif _0x8E50.KeyCode == Enum.KeyCode.Thumbstick2 then
-_0xA6A7 = Vector2.new(_0x8E50.Position.X, _0x8E50.Position.Y)
-end
-end
-end)
-local _0xC0EA = _0x8FA6.Input.RadialDeadzone
-local _0x5089 = _0xF903.ApplyRadialDeadzone(_0x2A49, _0xC0EA)
-local _0x7B6D = _0xF903.ApplyRadialDeadzone(_0xA6A7, _0xC0EA)
-_0x516B.StickMove = Vector2.new(
-_0xF903.ApplyCurve(_0x5089.X, _0x8FA6.Input.CurveType, _0x8FA6.Input.CurveExponent),
-_0xF903.ApplyCurve(_0x5089.Y, _0x8FA6.Input.CurveType, _0x8FA6.Input.CurveExponent)
-)
-_0x516B.StickLook = Vector2.new(
-_0xF903.ApplyCurve(_0x7B6D.X, _0x8FA6.Input.CurveType, _0x8FA6.Input.CurveExponent),
-_0xF903.ApplyCurve(_0x7B6D.Y, _0x8FA6.Input.CurveType, _0x8FA6.Input.CurveExponent)
-)
-local _0x40CB = math.clamp(_0x8FA6.Input.AntiJitterAlpha * math.clamp((dt or (1 / 60)) * 60, 0.25, 2.0), 0.05, 1.0)
-_0x516B.FilteredLook = _0x516B.FilteredLook:Lerp(_0x516B.StickLook, _0x40CB)
-if _0x516B.StickMove.Magnitude > _0x8FA6.Input.ManualInputThreshold or _0x516B.StickLook.Magnitude > _0x8FA6.Input.ManualInputThreshold then
-_0x516B.LastManualInputTime = os.clock()
-end
-end
-function _0x516B.IsManualInputActive()
-return _0x8FA6.Input.PauseOnManualInput and ((os.clock() - _0x516B.LastManualInputTime) < 0.22)
-end
-_0x51F6.InputBegan:Connect(function(input)
-if not input or input.UserInputType ~= Enum.UserInputType.Gamepad1 then return end
-if not input.KeyCode or input.KeyCode == Enum.KeyCode.Unknown then return end
-if input.KeyCode == Enum.KeyCode.Thumbstick1 or input.KeyCode == Enum.KeyCode.Thumbstick2 then
-return
-end
-if _0x516B.ListeningTarget then
-local _0xE146 = _0x516B.ListeningTarget
-_0x516B.ListeningTarget = nil
-_0x8FA6.AllowControllerHotkeys = true
-if _0xE146 ==string.char(65,105,109)then
-_0x8FA6.Input.SelectedAimButton = input.KeyCode
-_0x8FA6.Input.ControllerBindings.ToggleAim = input.KeyCode
-elseif _0xE146 ==string.char(77,101,110,117)then
-_0x8FA6.Input.SelectedMenuButton = input.KeyCode
-_0x8FA6.Input.ControllerBindings.ToggleMenu = input.KeyCode
-end
-_0x7B28.NotifySync()
-return
-end
-if not _0x8FA6.AllowControllerHotkeys then return end
-local _0xC156 = _0x8FA6.Input.ControllerBindings
-if _0xC156.ToggleMenu ~= Enum.KeyCode.Unknown and input.KeyCode == _0xC156.ToggleMenu then
-_0x516B.Emit(string.char(84,111,103,103,108,101,77,101,110,117))
-elseif _0xC156.PrevTab ~= Enum.KeyCode.Unknown and input.KeyCode == _0xC156.PrevTab then
-_0x516B.Emit(string.char(80,114,101,118,84,97,98))
-elseif _0xC156.NextTab ~= Enum.KeyCode.Unknown and input.KeyCode == _0xC156.NextTab then
-_0x516B.Emit(string.char(78,101,120,116,84,97,98))
-elseif _0xC156.ToggleAim ~= Enum.KeyCode.Unknown and input.KeyCode == _0xC156.ToggleAim then
-_0x516B.Emit(string.char(84,111,103,103,108,101,65,105,109))
-elseif _0xC156.ToggleFreecam ~= Enum.KeyCode.Unknown and input.KeyCode == _0xC156.ToggleFreecam then
-_0x516B.Emit(string.char(84,111,103,103,108,101,70,114,101,101,99,97,109))
-elseif _0xC156.PanicKillswitch ~= Enum.KeyCode.Unknown and input.KeyCode == _0xC156.PanicKillswitch then
-_0x516B.Emit(string.char(80,97,110,105,99,75,105,108,108,115,119,105,116,99,104))
-end
-end)local _0xE5FD = {
-CurrentTarget = nil,
-LockedUntil = 0,
-LastSeenAt = 0,
-LastSeenByUserId = {}
+
+-- ============================================================================
+-- STRIKT EIN EINZIGER FOV-KREIS (Drawing ODER Frame, niemals beide!)
+-- ============================================================================
+local FovVisual = {
+	SingleFrame = nil,
+	SingleStroke = nil,
+	SingleDrawing = nil,
+	UseDrawing = false
 }
-local function _0xA7BC(_0x4A21)
-local _0xE8D7 = _0x4A21 and _0x4A21.ViewportSize or Vector2.new(800, 600)
-if _0xE8D7.X <= 1 or _0xE8D7.Y <= 1 then
-return Vector2.new(400, 300)
+
+function FovVisual.Init(parentGui)
+	for _, oldName in ipairs({ "YzxSmallFovCircle", "YzxSilentDetectionFovCircle", "YzxSingleFovCircle" }) do
+		local old = parentGui:FindFirstChild(oldName)
+		if old then old:Destroy() end
+	end
+
+	local frame = Instance.new("Frame")
+	frame.Name = "YzxSingleFovCircle"
+	frame.AnchorPoint = Vector2.new(0.5, 0.5)
+	frame.Position = UDim2.fromScale(0.5, 0.5)
+	frame.BackgroundTransparency = 1
+	frame.Visible = false
+	frame.Parent = parentGui
+
+	Instance.new("UICorner", frame).CornerRadius = UDim.new(1, 0)
+	local stroke = Instance.new("UIStroke", frame)
+	stroke.Color = Config.Theme.FovColor
+	stroke.Thickness = Config.ESP.FovThickness
+
+	FovVisual.SingleFrame = frame
+	FovVisual.SingleStroke = stroke
+
+	pcall(function()
+		if type(Drawing) == "table" and type(Drawing.new) == "function" then
+			local c = Drawing.new("Circle")
+			c.Visible = false
+			c.Thickness = Config.ESP.FovThickness
+			c.NumSides = Config.ESP.FovNumSides
+			c.Filled = false
+			c.Color = Config.Theme.FovColor
+			FovVisual.SingleDrawing = c
+			FovVisual.UseDrawing = true
+		end
+	end)
 end
-return Vector2.new(_0xE8D7.X * 0.5, _0xE8D7.Y * 0.5)
+
+function FovVisual.Update()
+	local showCircle = false
+	local radius = SmallFovController.GetEffectiveRadius()
+
+	if not Config.PanicDisabled then
+		if Config.SilentAim.Enabled and Config.SilentAim.ShowDetectionFov and Config.SilentAim.RequireDetectionFov then
+			showCircle = true
+			radius = SilentFovController.GetRadius()
+		elseif Config.ESP.ShowSmallFovCircle then
+			showCircle = true
+			radius = SmallFovController.GetEffectiveRadius()
+		end
+	end
+
+	radius = math.clamp(radius, 20, 260)
+
+	if FovVisual.UseDrawing and FovVisual.SingleDrawing then
+		if FovVisual.SingleFrame then
+			FovVisual.SingleFrame.Visible = false
+		end
+		local cam = ContextGuard.GetCamera()
+		local center = getViewportCenter(cam)
+		pcall(function()
+			FovVisual.SingleDrawing.Visible = showCircle
+			FovVisual.SingleDrawing.Radius = radius
+			FovVisual.SingleDrawing.Thickness = Config.ESP.FovThickness
+			FovVisual.SingleDrawing.Color = Config.Theme.FovColor
+			FovVisual.SingleDrawing.Position = center
+		end)
+	else
+		if FovVisual.SingleDrawing then
+			pcall(function() FovVisual.SingleDrawing.Visible = false end)
+		end
+		if FovVisual.SingleFrame and FovVisual.SingleStroke then
+			FovVisual.SingleFrame.Visible = showCircle
+			FovVisual.SingleFrame.Size = UDim2.fromOffset(radius * 2, radius * 2)
+			FovVisual.SingleStroke.Color = Config.Theme.FovColor
+			FovVisual.SingleStroke.Thickness = Config.ESP.FovThickness
+		end
+	end
 end
-local function _0x4530(player, teamCheckEnabled)
-if not teamCheckEnabled then return false end
-local _0xE549 = _0xC75B.LocalPlayer
-if not _0xE549 or not _0xE549.Team or not player.Team then return false end
-return _0xE549.Team == player.Team
-end
-local function _0x2009(character, enabled)
-if not enabled then return true end
-if not character or not character.Parent then return false end
-local _0x34A1 = character:FindFirstChildOfClass(string.char(72,117,109,97,110,111,105,100))
-if not _0x34A1 or not _0x34A1.Parent then return false end
-if _0x34A1.Health <= 0 then return false end
-local _0xDAE0 = true
-pcall(function()
-if _0x34A1:GetState() == Enum.HumanoidStateType.Dead then
-_0xDAE0 = false
-end
-end)
-return _0xDAE0
-end
-local function _0x6435(character, preferredName)
-if not character or not character.Parent then return nil end
-local _0xDE11 = preferredName and character:FindFirstChild(preferredName)
-if _0xDE11 and _0xDE11:IsA(string.char(66,97,115,101,80,97,114,116)) and _0xDE11.Parent then
-return _0xDE11
-end
-local _0x6463 = character:FindFirstChild(string.char(72,101,97,100))
-if _0x6463 and _0x6463:IsA(string.char(66,97,115,101,80,97,114,116)) and _0x6463.Parent then
-return _0x6463
-end
-local _0xA3F1 = character:FindFirstChild(string.char(72,117,109,97,110,111,105,100,82,111,111,116,80,97,114,116))
-if _0xA3F1 and _0xA3F1:IsA(string.char(66,97,115,101,80,97,114,116)) and _0xA3F1.Parent then
-return _0xA3F1
-end
-for _0x66C2, child in ipairs(character:GetChildren()) do
-if child:IsA(string.char(66,97,115,101,80,97,114,116)) then
-return child
-end
-end
-return nil
-end
-local function _0x5268(_0x4A21, targetPos, targetChar, enabled)
-if not enabled then return true end
-local _0x167A = _0xC75B.LocalPlayer and _0xC75B.LocalPlayer.Character
-local _0xDD80, _0xA2F7 = pcall(function()
-local _0x0416 = RaycastParams.new()
-_0x0416.FilterType = Enum.RaycastFilterType.Exclude
-_0x0416.IgnoreWater = true
-local _0x0C19 = {}
-if _0x167A then table.insert(_0x0C19, _0x167A) end
-if targetChar then table.insert(_0x0C19, targetChar) end
-_0x0416.FilterDescendantsInstances = _0x0C19
-return workspace:Raycast(_0x4A21.CFrame.Position, targetPos - _0x4A21.CFrame.Position, _0x0416)
-end)
-if not _0xDD80 then return false end
-return _0xA2F7 == nil
-end
-function _0xE5FD.CheckFov(_0x455B, _0x640A, enabled)
-local _0x4A21 = _0x7B28.GetCamera()
-if not _0x4A21 or typeof(_0x455B) ~=string.char(86,101,99,116,111,114,51)then
-return false, math.huge, Vector2.zero
-end
-local _0xDD80, _0x3993, _0x43D6 = pcall(function()
-return _0x4A21:WorldToViewportPoint(_0x455B)
-end)
-if not _0xDD80 or not _0x3993 or not _0x43D6 or _0x3993.Z <= 0 then
-return false, math.huge, Vector2.zero
-end
-local _0xA319 = Vector2.new(_0x3993.X, _0x3993.Y)
-local _0x21DB = (_0xA319 - _0xA7BC(_0x4A21)).Magnitude
-if not enabled then
-return true, _0x21DB, _0xA319
-end
-return _0x21DB <= math.max(1, _0x640A), _0x21DB, _0xA319
-end
-function _0xE5FD.PassesAllGates(_0x4A21, player, _0x96C2, _0xD6FD, _0x455B, _0x640A, _0x5185, _0x08BF, _0x0D3F, teamCheckEnabled)
-if not player or player == _0xC75B.LocalPlayer or not player.Parent then
-return false, math.huge, Vector2.zero, math.huge
-end
-if _0x4530(player, teamCheckEnabled) then
-return false, math.huge, Vector2.zero, math.huge
-end
-if not _0x2009(_0x96C2, _0x08BF) then
-return false, math.huge, Vector2.zero, math.huge
-end
-if not _0xD6FD or not _0xD6FD.Parent then
-return false, math.huge, Vector2.zero, math.huge
-end
-local _0x35CD = (_0x455B - _0x4A21.CFrame.Position).Magnitude
-if _0x35CD > _0x8FA6.Aim.MaxDistanceStuds then
-return false, math.huge, Vector2.zero, _0x35CD
-end
-if not _0x5268(_0x4A21, _0x455B, _0x96C2, _0x5185) then
-return false, math.huge, Vector2.zero, _0x35CD
-end
-local _0x16BB, _0x816A, _0xA319 = _0xE5FD.CheckFov(_0x455B, _0x640A, _0x0D3F)
-if not _0x16BB then
-return false, _0x816A, _0xA319, _0x35CD
-end
-return true, _0x816A, _0xA319, _0x35CD
-end
-function _0xE5FD.SweepCaches(_0x36AB)
-if (_0x36AB - _0x7B28.LastSweep) < _0x8FA6.Watchdog.CacheSweepInterval then
-return
-end
-_0x7B28.LastSweep = _0x36AB
-for uid, ts in pairs(_0xE5FD.LastSeenByUserId) do
-if (_0x36AB - ts) > _0x8FA6.Watchdog.MaxCacheAgeSeconds then
-_0xE5FD.LastSeenByUserId[uid] = nil
-end
-end
-if _0xE5FD.LockedUntil > (_0x36AB + _0x8FA6.Watchdog.MaxLockSeconds) then
-_0xE5FD.LockedUntil = _0x36AB + _0x8FA6.Watchdog.MaxLockSeconds
-end
-end
-function _0xE5FD.FindBestTarget(opts)
-local _0x4A21 = _0x7B28.GetCamera()
-if not _0x4A21 then return nil end
-local _0x640A = opts.FovRadius or _0x6964.GetEffectiveRadius()
-local _0x5185 = (opts.WallCheck ~= nil) and opts.WallCheck or false
-local _0x08BF = (opts.DeadCheck ~= nil) and opts.DeadCheck or false
-local _0x0D3F = (opts.FovCheck ~= nil) and opts.FovCheck or false
-local _0xBE44 = (opts.TeamCheck ~= nil) and opts.TeamCheck or false
-local _0x72B2 = opts.AnchorPart or _0x8FA6.Aim.AnchorPart
-local _0xCC4D = (opts.UsePrediction == true)
-local _0x1D12 = opts.PredictionFactor or _0x8FA6.Aim.PredictionScale
-local _0xFDE7 = opts.GravityDrop or 0
-local _0xE549 = _0xC75B.LocalPlayer
-local _0x36AB = os.clock()
-local _0x4692 = nil
-for _0x66C2, _0x6058 in ipairs(_0xC75B:GetPlayers()) do
-if _0x6058 ~= _0xE549 and _0x6058.Parent then
-local _0x96C2 = _0x6058.Character
-local _0xD6FD = _0x6435(_0x96C2, _0x72B2)
-if _0xD6FD then
-local _0x455B = _0xF903.PredictDaHoodPosition(_0xD6FD, _0xCC4D, _0x1D12, _0xFDE7)
-local _0x02E4, _0x816A, _0xA319, _0x35CD = _0xE5FD.PassesAllGates(
-_0x4A21, _0x6058, _0x96C2, _0xD6FD, _0x455B, _0x640A, _0x5185, _0x08BF, _0x0D3F, _0xBE44
-)
-if _0x02E4 then
-local _0xE5C8 = _0x816A / math.max(1, _0x640A)
-local _0x2853 = math.clamp(_0x35CD / math.max(1, _0x8FA6.Aim.MaxDistanceStuds), 0, 1)
-local _0xAF18 = (_0x8FA6.Aim.TargetMode ==string.char(67,108,111,115,101,115,116,87,111,114,108,100)and _0x2853)
-or (_0x8FA6.Aim.TargetMode ==string.char(87,101,105,103,104,116,101,100)and (_0xE5C8 * 0.7 + _0x2853 * 0.3))
-or _0xE5C8
-_0xE5FD.LastSeenByUserId[_0x6058.UserId] = _0x36AB
-if not _0x4692 or _0xAF18 < _0x4692.Score then
-_0x4692 = {
-Player = _0x6058,
-UserId = _0x6058.UserId,
-Character = _0x96C2,
-Part = _0xD6FD,
-WorldPos = _0x455B,
-ScreenPos = _0xA319,
-PxDist = _0x816A,
-WorldDist = _0x35CD,
-Score = _0xAF18,
-UpdatedAt = _0x36AB
+
+local FreecamEngine = {
+	Active = false,
+	Velocity = Vector3.zero,
+	Yaw = 0,
+	Pitch = 0,
+	SavedCameraType = nil
 }
+
+function FreecamEngine.SetEnabled(state)
+	if Config.PanicDisabled then state = false end
+	if FreecamEngine.Active == state then return end
+	FreecamEngine.Active = state
+	Config.Freecam.Enabled = state
+	local cam = ContextGuard.GetCamera()
+	if not cam then return end
+
+	if state then
+		FreecamEngine.SavedCameraType = cam.CameraType
+		cam.CameraType = Enum.CameraType.Scriptable
+		local _, y, p = cam.CFrame:ToEulerAnglesYXZ()
+		FreecamEngine.Yaw, FreecamEngine.Pitch = y, p
+		FreecamEngine.Velocity = Vector3.zero
+	else
+		cam.CameraType = FreecamEngine.SavedCameraType or Enum.CameraType.Custom
+		FreecamEngine.Velocity = Vector3.zero
+		if Config.Freecam.ClearTargetOnExit then
+			TargetEngine.CurrentTarget = nil
+		end
+	end
 end
+
+function FreecamEngine.Step(dt)
+	if not FreecamEngine.Active or Config.PanicDisabled then return end
+	local cam = ContextGuard.GetCamera()
+	if not cam then return end
+
+	local look = InputLayer.FilteredLook
+	local sens = math.rad(Config.Freecam.LookSensitivity * 180) * dt
+	FreecamEngine.Yaw = FreecamEngine.Yaw - look.X * sens
+	FreecamEngine.Pitch = math.clamp(FreecamEngine.Pitch + look.Y * sens, math.rad(-85), math.rad(85))
+
+	local rotCF = CFrame.fromEulerAnglesYXZ(FreecamEngine.Pitch, FreecamEngine.Yaw, 0)
+	local move2D = InputLayer.StickMove
+	local vert = 0
+	if UserInputService:IsKeyDown(Enum.KeyCode.E) then vert = vert + 1 end
+	if UserInputService:IsKeyDown(Enum.KeyCode.Q) then vert = vert - 1 end
+
+	local dir = (rotCF.RightVector * move2D.X) + (rotCF.LookVector * move2D.Y) + Vector3.new(0, vert, 0)
+	if dir.Magnitude > 1 then dir = dir.Unit end
+	local desiredVel = dir * Config.Freecam.MoveSpeed
+	local rate = dir.Magnitude > 0.01 and Config.Freecam.Acceleration or Config.Freecam.Deceleration
+	FreecamEngine.Velocity = FreecamEngine.Velocity:Lerp(desiredVel, math.clamp(rate * dt * 60, 0.02, 1))
+	cam.CFrame = CFrame.new(cam.CFrame.Position + FreecamEngine.Velocity * dt) * rotCF
 end
+
+local MovementEngine = {}
+
+function MovementEngine.Step()
+	if Config.PanicDisabled or FreecamEngine.Active then return end
+	local char, hum, root = ContextGuard.GetLocalCharacter()
+	if not char or not hum or not root then return end
+
+	local state = hum:GetState()
+	if Config.Movement.AutoVault and (state == Enum.HumanoidStateType.Running or state == Enum.HumanoidStateType.Freefall) then
+		pcall(function()
+			local params = RaycastParams.new()
+			params.FilterType = Enum.RaycastFilterType.Exclude
+			params.FilterDescendantsInstances = { char }
+			local hit = workspace:Raycast(root.Position, root.CFrame.LookVector * Config.Movement.VaultCheckDistance, params)
+			if hit then
+				local above = workspace:Raycast(hit.Position + Vector3.new(0, Config.Movement.VaultStepHeight, 0), Vector3.new(0, -Config.Movement.VaultStepHeight, 0), params)
+				if not above then
+					hum.Jump = true
+				end
+			end
+		end)
+	end
+
+	if Config.Movement.LandingDamping and state == Enum.HumanoidStateType.Landed then
+		pcall(function()
+			local v = root.AssemblyLinearVelocity
+			root.AssemblyLinearVelocity = Vector3.new(v.X, v.Y * (1 - Config.Movement.LandingDampingFactor), v.Z)
+		end)
+	end
 end
-end
-end
-return _0x4692
-end
-function _0xE5FD.Step()
-local _0x36AB = os.clock()
-_0xE5FD.SweepCaches(_0x36AB)
-if _0x8FA6.PanicDisabled then
-_0xE5FD.CurrentTarget = nil
-return nil
-end
-local _0x4A21 = _0x7B28.GetCamera()
-if not _0x4A21 then
-_0xE5FD.CurrentTarget = nil
-return nil
-end
-if _0xE5FD.CurrentTarget and ((_0x36AB - _0xE5FD.LastSeenAt) > _0x8FA6.Watchdog.StaleTargetSeconds) then
-_0xE5FD.CurrentTarget = nil
-_0xE5FD.LockedUntil = 0
-end
-local _0x5C57 = _0x6964.GetEffectiveRadius()
-local _0x5B00 = _0x8FA6.Aim.RequireSmallFovOnly or _0x8FA6.Aim.RequireFovCheck
-local _0x4692 = _0xE5FD.FindBestTarget({
-FovRadius = _0x5C57,
-WallCheck = _0x8FA6.Aim.RequireWallCheck,
-DeadCheck = _0x8FA6.Aim.RequireDeadCheck,
-FovCheck = _0x5B00,
-TeamCheck = _0x8FA6.Aim.TeamCheck,
-AnchorPart = _0x8FA6.Aim.AnchorPart,
-UsePrediction = _0x8FA6.Aim.UsePrediction,
-PredictionFactor = _0x8FA6.Aim.PredictionScale
-})
-if _0x8FA6.Aim.StickyLock and _0xE5FD.CurrentTarget then
-local _0x0DE7 = _0xE5FD.CurrentTarget.Player
-local _0x5097 = _0x0DE7 and _0x0DE7.Parent and _0x0DE7.Character
-local _0xDF6A = _0x5097 and _0x6435(_0x5097, _0x8FA6.Aim.AnchorPart)
-local _0x5877 = math.min(_0xE5FD.LockedUntil, _0x36AB + _0x8FA6.Watchdog.MaxLockSeconds)
-if _0xDF6A and _0x36AB < _0x5877 then
-local _0x54C3 = _0xF903.PredictDaHoodPosition(_0xDF6A, _0x8FA6.Aim.UsePrediction, _0x8FA6.Aim.PredictionScale, 0)
-local _0x02E4, _0x816A, _0xA319, _0xABA8 = _0xE5FD.PassesAllGates(
-_0x4A21, _0x0DE7, _0x5097, _0xDF6A, _0x54C3, _0x5C57,
-_0x8FA6.Aim.RequireWallCheck, _0x8FA6.Aim.RequireDeadCheck, _0x5B00, _0x8FA6.Aim.TeamCheck
-)
-if _0x02E4 then
-local _0x9992 = _0x816A / math.max(1, _0x5C57)
-if not _0x4692 or _0x4692.Player == _0x0DE7 or (_0x9992 - _0x4692.Score) <= _0x8FA6.Aim.SwitchThreshold then
-_0xE5FD.LastSeenAt = _0x36AB
-_0xE5FD.CurrentTarget = {
-Player = _0x0DE7,
-UserId = _0x0DE7.UserId,
-Character = _0x5097,
-Part = _0xDF6A,
-WorldPos = _0x54C3,
-ScreenPos = _0xA319,
-PxDist = _0x816A,
-WorldDist = _0xABA8,
-Score = _0x9992,
-UpdatedAt = _0x36AB
+
+-- ============================================================================
+-- 7. PINKE SCHNEESTERNE AUF DEN PINKEN SEITEN
+-- ============================================================================
+local PinkSnowSystem = {
+	Container = nil,
+	Stars = {},
+	Glyphs = { "✦", "✧", "❄", "✶" }
 }
-return _0xE5FD.CurrentTarget
+
+local function resetStar(star, parentWidth, parentHeight, startRandomY)
+	local size = math.random(Config.Snow.MinSize, Config.Snow.MaxSize)
+	local xPos = math.random(4, math.max(8, parentWidth - size - 4))
+	local yPos = startRandomY and math.random(-parentHeight, parentHeight) or -size - math.random(2, 24)
+	star.Size = size
+	star.X = xPos
+	star.Y = yPos
+	star.Speed = math.random(Config.Snow.MinSpeed, Config.Snow.MaxSpeed)
+	star.DriftAmp = math.random(6, 18)
+	star.DriftFreq = math.random(15, 35) * 0.1
+	star.Phase = math.random() * math.pi * 2
+	star.RotSpeed = math.random(-70, 70)
+	star.Angle = math.random(0, 360)
+
+	local lbl = star.Label
+	if lbl and lbl.Parent then
+		lbl.Text = PinkSnowSystem.Glyphs[math.random(1, #PinkSnowSystem.Glyphs)]
+		lbl.TextSize = size
+		lbl.Position = UDim2.fromOffset(star.X, star.Y)
+		lbl.Rotation = star.Angle
+		lbl.TextColor3 = (math.random() > 0.4) and Config.Theme.SnowPink or Config.Theme.SnowBright
+		lbl.TextTransparency = math.random(5, 28) * 0.01
+	end
 end
+
+function PinkSnowSystem.Mount(parentPage)
+	if not parentPage then return end
+
+	local old = parentPage:FindFirstChild("YzxPinkSnowLayer")
+	if old then
+		old:Destroy()
+	end
+	PinkSnowSystem.Stars = {}
+
+	local layer = Instance.new("Frame")
+	layer.Name = "YzxPinkSnowLayer"
+	layer.Size = UDim2.fromScale(1, 1)
+	layer.BackgroundTransparency = 1
+	layer.BorderSizePixel = 0
+	layer.ZIndex = 20
+	layer.ClipsDescendants = true
+	layer.Parent = parentPage
+	PinkSnowSystem.Container = layer
+
+	local w = math.max(120, parentPage.AbsoluteSize.X)
+	local h = math.max(120, parentPage.AbsoluteSize.Y)
+
+	for i = 1, Config.Snow.StarCount do
+		local lbl = Instance.new("TextLabel")
+		lbl.Name = "PinkStar_" .. tostring(i)
+		lbl.BackgroundTransparency = 1
+		lbl.Font = Enum.Font.GothamBold
+		lbl.TextColor3 = Config.Theme.SnowPink
+		lbl.ZIndex = 21
+		lbl.Parent = layer
+
+		local entry = { Label = lbl }
+		resetStar(entry, w, h, true)
+		table.insert(PinkSnowSystem.Stars, entry)
+	end
 end
+
+function PinkSnowSystem.Step(dt, isVisible)
+	local layer = PinkSnowSystem.Container
+	if not layer or not layer.Parent then return end
+	if not Config.Snow.Enabled or not isVisible then
+		layer.Visible = false
+		return
+	end
+	layer.Visible = true
+
+	local w = math.max(120, layer.AbsoluteSize.X)
+	local h = math.max(120, layer.AbsoluteSize.Y)
+	local now = os.clock()
+
+	for _, star in ipairs(PinkSnowSystem.Stars) do
+		star.Y = star.Y + star.Speed * dt
+		star.Angle = (star.Angle + star.RotSpeed * dt) % 360
+		local sway = math.sin(now * star.DriftFreq + star.Phase) * star.DriftAmp
+		local drawX = math.clamp(star.X + sway, 0, math.max(0, w - star.Size))
+
+		if star.Y > (h + star.Size) then
+			resetStar(star, w, h, false)
+		else
+			local lbl = star.Label
+			if lbl and lbl.Parent then
+				lbl.Position = UDim2.fromOffset(drawX, star.Y)
+				lbl.Rotation = star.Angle
+			end
+		end
+	end
 end
-end
-if _0x4692 then
-_0xE5FD.CurrentTarget = _0x4692
-_0xE5FD.LastSeenAt = _0x36AB
-local _0xA094 = math.min(_0x8FA6.Aim.LockDuration, _0x8FA6.Watchdog.MaxLockSeconds)
-_0xE5FD.LockedUntil = _0x36AB + math.max(0.05, _0xA094)
-else
-_0xE5FD.CurrentTarget = nil
-end
-return _0xE5FD.CurrentTarget
-endlocal _0xC1FB = {
-LastShotTime = 0,
-CachedSilentTarget = nil,
-ForcedRageTarget = nil,
-CachedAt = 0,
-InHook = false,
-HooksInstalled = false
+
+-- ============================================================================
+-- 8. SEHR HELLES PINKES HUB-UI MIT GEFIXTEM AUTO-STOMP 10M IM MISC-TAB
+-- ============================================================================
+local PinkHub = {
+	Tabs = { "Aim", "FOV", "Silent", "Rage", "Pad", "Cam", "Move", "Cfg", "Misc" },
+	ActiveTab = 1,
+	Open = false,
+	Accepted = false,
+	Main = nil,
+	Popup = nil,
+	StatusLabel = nil,
+	TabButtons = {},
+	TabPages = {}
 }
-local function _0x1994()
-if type(checkcaller) ==string.char(102,117,110,99,116,105,111,110)then
-local _0xDD80, _0x3278 = pcall(checkcaller)
-if _0xDD80 then return _0x3278 == true end
+
+local function attachButtonEffects(btn, baseColor, hoverColor)
+	btn.MouseEnter:Connect(function()
+		playTween(btn, TWEEN_FAST, { BackgroundColor3 = hoverColor })
+	end)
+	btn.MouseLeave:Connect(function()
+		playTween(btn, TWEEN_FAST, { BackgroundColor3 = baseColor })
+	end)
+	btn.MouseButton1Down:Connect(function()
+		playTween(btn, TWEEN_FAST, { Size = UDim2.new(btn.Size.X.Scale, btn.Size.X.Offset, btn.Size.Y.Scale, math.max(18, btn.Size.Y.Offset - 1)) })
+	end)
+	btn.MouseButton1Up:Connect(function()
+		playTween(btn, TWEEN_FAST, { Size = UDim2.new(btn.Size.X.Scale, btn.Size.X.Offset, btn.Size.Y.Scale, btn.Size.Y.Offset + 1) })
+	end)
 end
-return false
+
+local function addToggle(parent, text, getter, setter)
+	local row = Instance.new("TextButton")
+	row.Size = UDim2.new(1, 0, 0, 29)
+	row.BackgroundColor3 = Config.Theme.Panel
+	row.BackgroundTransparency = 0.08
+	row.Text = ""
+	row.AutoButtonColor = false
+	row.ZIndex = 5
+	row.Parent = parent
+	Instance.new("UICorner", row).CornerRadius = UDim.new(0, 9)
+
+	local stroke = Instance.new("UIStroke", row)
+	stroke.Color = Config.Theme.Accent
+	stroke.Thickness = 1.05
+	stroke.Transparency = 0.25
+
+	local lbl = Instance.new("TextLabel")
+	lbl.Size = UDim2.new(1, -68, 1, 0)
+	lbl.Position = UDim2.fromOffset(10, 0)
+	lbl.BackgroundTransparency = 1
+	lbl.TextXAlignment = Enum.TextXAlignment.Left
+	lbl.Font = Enum.Font.GothamBold
+	lbl.TextSize = 11
+	lbl.TextColor3 = Config.Theme.Text
+	lbl.Text = text
+	lbl.ZIndex = 6
+	lbl.Parent = row
+
+	local badge = Instance.new("TextLabel")
+	badge.Size = UDim2.fromOffset(48, 19)
+	badge.Position = UDim2.new(1, -56, 0.5, -9.5)
+	badge.Font = Enum.Font.GothamBold
+	badge.TextSize = 10
+	badge.ZIndex = 6
+	badge.Parent = row
+	Instance.new("UICorner", badge).CornerRadius = UDim.new(0, 6)
+
+	local bStroke = Instance.new("UIStroke", badge)
+	bStroke.Color = Config.Theme.Accent
+	bStroke.Thickness = 1
+	bStroke.Transparency = 0.25
+
+	local function sync()
+		local val = getter() == true
+		badge.Text = val and "ON" or "OFF"
+		playTween(badge, TWEEN_FAST, {
+			BackgroundColor3 = val and Config.Theme.OnBg or Config.Theme.OffBg,
+			TextColor3 = val and Color3.fromRGB(255, 255, 255) or Config.Theme.AccentSoft
+		})
+		playTween(stroke, TWEEN_FAST, {
+			Transparency = val and 0.05 or 0.3,
+			Thickness = val and 1.35 or 1.05
+		})
+	end
+	sync()
+	ContextGuard.RegisterSync(sync)
+
+	row.MouseEnter:Connect(function()
+		playTween(row, TWEEN_FAST, { BackgroundColor3 = Config.Theme.PanelHover })
+	end)
+	row.MouseLeave:Connect(function()
+		playTween(row, TWEEN_FAST, { BackgroundColor3 = Config.Theme.Panel })
+	end)
+
+	row.MouseButton1Click:Connect(function()
+		setter(not (getter() == true))
+		ContextGuard.NotifySync()
+		FovVisual.Update()
+	end)
+
+	return row
 end
-local function _0xA217()
-if type(getnamecallmethod) ==string.char(102,117,110,99,116,105,111,110)then
-local _0xDD80, _0x17BC = pcall(getnamecallmethod)
-if _0xDD80 and type(_0x17BC) ==string.char(115,116,114,105,110,103)then
-return _0x17BC
+
+local function addCycleRow(parent, prefix, options, getter, setter)
+	local row = Instance.new("TextButton")
+	row.Size = UDim2.new(1, 0, 0, 29)
+	row.BackgroundColor3 = Config.Theme.PanelAlt
+	row.BackgroundTransparency = 0.08
+	row.Text = ""
+	row.AutoButtonColor = false
+	row.ZIndex = 5
+	row.Parent = parent
+	Instance.new("UICorner", row).CornerRadius = UDim.new(0, 9)
+
+	local stroke = Instance.new("UIStroke", row)
+	stroke.Color = Config.Theme.Accent
+	stroke.Thickness = 1.05
+	stroke.Transparency = 0.25
+
+	local lbl = Instance.new("TextLabel")
+	lbl.Size = UDim2.new(1, -16, 1, 0)
+	lbl.Position = UDim2.fromOffset(10, 0)
+	lbl.BackgroundTransparency = 1
+	lbl.TextXAlignment = Enum.TextXAlignment.Left
+	lbl.Font = Enum.Font.Code
+	lbl.TextSize = 10
+	lbl.TextColor3 = Config.Theme.Text
+	lbl.ZIndex = 6
+	lbl.Parent = row
+
+	local function refreshText()
+		lbl.Text = prefix .. ": " .. tostring(getter())
+	end
+	refreshText()
+	ContextGuard.RegisterSync(refreshText)
+
+	row.MouseEnter:Connect(function()
+		playTween(row, TWEEN_FAST, { BackgroundColor3 = Config.Theme.PanelHover })
+		playTween(stroke, TWEEN_FAST, { Transparency = 0.08 })
+	end)
+	row.MouseLeave:Connect(function()
+		playTween(row, TWEEN_FAST, { BackgroundColor3 = Config.Theme.PanelAlt })
+		playTween(stroke, TWEEN_FAST, { Transparency = 0.25 })
+	end)
+
+	row.MouseButton1Click:Connect(function()
+		local cur = getter()
+		local nextVal = options[1]
+		for i, v in ipairs(options) do
+			if tostring(v) == tostring(cur) then
+				nextVal = options[(i % #options) + 1]
+				break
+			end
+		end
+		setter(nextVal)
+		ContextGuard.NotifySync()
+		FovVisual.Update()
+	end)
+
+	return row
 end
+
+local function addActionRow(parent, textGetter, onClick, accentBoost)
+	local row = Instance.new("TextButton")
+	row.Size = UDim2.new(1, 0, 0, 29)
+	row.BackgroundColor3 = accentBoost and Config.Theme.Accent or Config.Theme.PanelAlt
+	row.BackgroundTransparency = accentBoost and 0.05 or 0.08
+	row.Text = ""
+	row.AutoButtonColor = false
+	row.ZIndex = 5
+	row.Parent = parent
+	Instance.new("UICorner", row).CornerRadius = UDim.new(0, 9)
+
+	local stroke = Instance.new("UIStroke", row)
+	stroke.Color = accentBoost and Color3.fromRGB(255, 225, 242) or Config.Theme.Accent
+	stroke.Thickness = accentBoost and 1.35 or 1.05
+	stroke.Transparency = accentBoost and 0.1 or 0.25
+
+	local lbl = Instance.new("TextLabel")
+	lbl.Size = UDim2.new(1, -16, 1, 0)
+	lbl.Position = UDim2.fromOffset(10, 0)
+	lbl.BackgroundTransparency = 1
+	lbl.TextXAlignment = Enum.TextXAlignment.Left
+	lbl.Font = Enum.Font.Code
+	lbl.TextSize = 10
+	lbl.TextColor3 = accentBoost and Color3.fromRGB(255, 255, 255) or Config.Theme.Text
+	lbl.ZIndex = 6
+	lbl.Parent = row
+
+	local function refreshText()
+		lbl.Text = textGetter()
+	end
+	refreshText()
+	ContextGuard.RegisterSync(refreshText)
+
+	row.MouseEnter:Connect(function()
+		playTween(row, TWEEN_FAST, { BackgroundColor3 = accentBoost and Config.Theme.AccentHover or Config.Theme.PanelHover })
+		playTween(stroke, TWEEN_FAST, { Transparency = 0.05 })
+	end)
+	row.MouseLeave:Connect(function()
+		playTween(row, TWEEN_FAST, {
+			BackgroundColor3 = accentBoost and Config.Theme.Accent or Config.Theme.PanelAlt,
+			Transparency = accentBoost and 0.05 or 0.08
+		})
+	end)
+
+	row.MouseButton1Click:Connect(function()
+		onClick()
+		ContextGuard.NotifySync()
+		FovVisual.Update()
+	end)
+
+	return row
 end
-return nil
+
+function PinkHub.SetOpen(openState)
+	if not PinkHub.Accepted and openState then
+		if PinkHub.Popup then
+			PinkHub.Popup.Visible = true
+			playTween(PinkHub.Popup, TWEEN_SMOOTH, { GroupTransparency = 0 })
+		end
+		return
+	end
+	PinkHub.Open = openState
+	if not PinkHub.Main then return end
+
+	if openState then
+		PinkHub.Main.Visible = true
+		PinkHub.Main.GroupTransparency = 1
+		PinkHub.Main.Size = UDim2.fromOffset(396, 266)
+		playTween(PinkHub.Main, TWEEN_SMOOTH, {
+			GroupTransparency = 0,
+			Size = UDim2.fromOffset(420, 278)
+		})
+	else
+		local tw = playTween(PinkHub.Main, TWEEN_FAST, {
+			GroupTransparency = 1,
+			Size = UDim2.fromOffset(396, 266)
+		})
+		if tw then
+			tw.Completed:Once(function()
+				if not PinkHub.Open and PinkHub.Main then
+					PinkHub.Main.Visible = false
+				end
+			end)
+		else
+			PinkHub.Main.Visible = false
+		end
+	end
 end
-function _0xC1FB.SetForcedRageTarget(_0x67B5)
-_0xC1FB.ForcedRageTarget = _0x67B5
-if _0x67B5 then
-_0xC1FB.CachedSilentTarget = _0x67B5
-_0xC1FB.CachedAt = os.clock()
+
+function PinkHub.SelectTab(idx)
+	local count = #PinkHub.Tabs
+	PinkHub.ActiveTab = ((idx - 1) % count) + 1
+	for i, btn in ipairs(PinkHub.TabButtons) do
+		local active = (i == PinkHub.ActiveTab)
+		playTween(btn, TWEEN_FAST, {
+			BackgroundColor3 = active and Config.Theme.Accent or Config.Theme.Panel,
+			TextColor3 = active and Color3.fromRGB(255, 255, 255) or Config.Theme.Text
+		})
+	end
+	for i, page in ipairs(PinkHub.TabPages) do
+		page.Visible = (i == PinkHub.ActiveTab)
+		if page.Visible then
+			page.CanvasPosition = Vector2.zero
+		end
+	end
 end
+
+function PinkHub.Mount()
+	local pg = LocalPlayer and LocalPlayer:FindFirstChildOfClass("PlayerGui")
+	if not pg then return end
+
+	local existing = pg:FindFirstChild("YzxSingleFovStrongSilentHub")
+	if existing then
+		existing:Destroy()
+	end
+
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "YzxSingleFovStrongSilentHub"
+	gui.ResetOnSpawn = false
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	gui.Parent = pg
+
+	FovVisual.Init(gui)
+
+	local toggle = Instance.new("TextButton")
+	toggle.Size = UDim2.fromOffset(104, 32)
+	toggle.Position = UDim2.new(0, 12, 0.5, -16)
+	toggle.BackgroundColor3 = Config.Theme.BgTop
+	toggle.TextColor3 = Config.Theme.Text
+	toggle.Font = Enum.Font.GothamBold
+	toggle.TextSize = 11
+	toggle.Text = "✦ yzx · PINK"
+	toggle.AutoButtonColor = false
+	toggle.Active = true
+	toggle.Draggable = true
+	toggle.Parent = gui
+	Instance.new("UICorner", toggle).CornerRadius = UDim.new(0, 10)
+	local tStroke = Instance.new("UIStroke", toggle)
+	tStroke.Color = Config.Theme.Accent
+	tStroke.Thickness = 1.5
+	attachButtonEffects(toggle, Config.Theme.BgTop, Config.Theme.Panel)
+
+	local main = Instance.new("CanvasGroup")
+	main.Size = UDim2.fromOffset(420, 278)
+	main.Position = UDim2.new(0.5, -210, 0.5, -139)
+	main.BackgroundColor3 = Config.Theme.Bg
+	main.BackgroundTransparency = 0
+	main.GroupTransparency = 1
+	main.Visible = false
+	main.Active = true
+	main.Draggable = true
+	main.Parent = gui
+	Instance.new("UICorner", main).CornerRadius = UDim.new(0, 16)
+
+	local bgGrad = Instance.new("UIGradient", main)
+	bgGrad.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, Config.Theme.BgTop),
+		ColorSequenceKeypoint.new(0.55, Config.Theme.Bg),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 145, 204))
+	})
+	bgGrad.Rotation = 135
+
+	local mStroke = Instance.new("UIStroke", main)
+	mStroke.Color = Config.Theme.Accent
+	mStroke.Thickness = 1.6
+	mStroke.Transparency = 0.08
+	PinkHub.Main = main
+
+	local topBar = Instance.new("Frame")
+	topBar.Size = UDim2.new(1, -16, 0, 26)
+	topBar.Position = UDim2.fromOffset(8, 8)
+	topBar.BackgroundColor3 = Config.Theme.HeaderBg
+	topBar.BackgroundTransparency = 0.15
+	topBar.ZIndex = 6
+	topBar.Parent = main
+	Instance.new("UICorner", topBar).CornerRadius = UDim.new(0, 8)
+
+	local topStroke = Instance.new("UIStroke", topBar)
+	topStroke.Color = Config.Theme.Accent
+	topStroke.Thickness = 1
+	topStroke.Transparency = 0.3
+
+	local header = Instance.new("TextLabel")
+	header.Size = UDim2.new(1, -16, 1, 0)
+	header.Position = UDim2.fromOffset(10, 0)
+	header.BackgroundTransparency = 1
+	header.TextXAlignment = Enum.TextXAlignment.Left
+	header.Font = Enum.Font.GothamBold
+	header.TextSize = 12
+	header.TextColor3 = Config.Theme.Text
+	header.Text = Config.Brand.Badge
+	header.ZIndex = 7
+	header.Parent = topBar
+
+	local tabBar = Instance.new("Frame")
+	tabBar.Size = UDim2.new(1, -16, 0, 25)
+	tabBar.Position = UDim2.fromOffset(8, 39)
+	tabBar.BackgroundTransparency = 1
+	tabBar.ZIndex = 6
+	tabBar.Parent = main
+
+	local tabList = Instance.new("UIListLayout")
+	tabList.FillDirection = Enum.FillDirection.Horizontal
+	tabList.Padding = UDim.new(0, 3)
+	tabList.Parent = tabBar
+
+	local bodyHolder = Instance.new("Frame")
+	bodyHolder.Name = "PinkPageArea"
+	bodyHolder.Size = UDim2.new(1, -16, 1, -96)
+	bodyHolder.Position = UDim2.fromOffset(8, 69)
+	bodyHolder.BackgroundColor3 = Config.Theme.BgTop
+	bodyHolder.BackgroundTransparency = 0.25
+	bodyHolder.ClipsDescendants = true
+	bodyHolder.Parent = main
+	Instance.new("UICorner", bodyHolder).CornerRadius = UDim.new(0, 12)
+
+	local areaStroke = Instance.new("UIStroke", bodyHolder)
+	areaStroke.Color = Config.Theme.Accent
+	areaStroke.Thickness = 1.15
+	areaStroke.Transparency = 0.25
+
+	PinkSnowSystem.Mount(bodyHolder)
+
+	PinkHub.TabButtons = {}
+	PinkHub.TabPages = {}
+
+	for i, tabName in ipairs(PinkHub.Tabs) do
+		local b = Instance.new("TextButton")
+		b.Size = UDim2.new(0, 42, 1, 0)
+		b.BackgroundColor3 = Config.Theme.Panel
+		b.TextColor3 = Config.Theme.Text
+		b.Font = Enum.Font.GothamBold
+		b.TextSize = 10
+		b.Text = tabName
+		b.AutoButtonColor = false
+		b.ZIndex = 7
+		b.Parent = tabBar
+		Instance.new("UICorner", b).CornerRadius = UDim.new(0, 7)
+
+		local bStroke = Instance.new("UIStroke", b)
+		bStroke.Color = Config.Theme.Accent
+		bStroke.Thickness = 0.9
+		bStroke.Transparency = 0.35
+
+		table.insert(PinkHub.TabButtons, b)
+		b.MouseButton1Click:Connect(function()
+			PinkHub.SelectTab(i)
+		end)
+
+		local page = Instance.new("ScrollingFrame")
+		page.Size = UDim2.fromScale(1, 1)
+		page.BackgroundTransparency = 1
+		page.BorderSizePixel = 0
+		page.ScrollBarThickness = 3
+		page.ScrollBarImageColor3 = Config.Theme.Accent
+		page.CanvasSize = UDim2.fromOffset(0, 0)
+		page.AutomaticCanvasSize = Enum.AutomaticSize.Y
+		page.Visible = (i == 1)
+		page.ZIndex = 5
+		page.Parent = bodyHolder
+
+		local pLayout = Instance.new("UIListLayout")
+		pLayout.Padding = UDim.new(0, 5)
+		pLayout.Parent = page
+
+		local pad = Instance.new("UIPadding")
+		pad.PaddingTop = UDim.new(0, 6)
+		pad.PaddingLeft = UDim.new(0, 6)
+		pad.PaddingRight = UDim.new(0, 6)
+		pad.PaddingBottom = UDim.new(0, 6)
+		pad.Parent = page
+
+		table.insert(PinkHub.TabPages, page)
+	end
+
+	-- Tab 1: Aim
+	addToggle(PinkHub.TabPages[1], "Aimbot aktiv", function() return Config.Aim.Enabled end, function(v) AimStateController.SetEnabled(v) end)
+	addToggle(PinkHub.TabPages[1], "Nur im FOV", function() return Config.Aim.RequireSmallFovOnly end, function(v) Config.Aim.RequireSmallFovOnly = v end)
+	addActionRow(PinkHub.TabPages[1], function()
+		return "[+] FOV groesser (+15): " .. tostring(Config.Aim.SmallFovRadius) .. "px"
+	end, function() SmallFovController.Grow(15) end)
+	addActionRow(PinkHub.TabPages[1], function()
+		return "[-] FOV kleiner (-15): " .. tostring(Config.Aim.SmallFovRadius) .. "px"
+	end, function() SmallFovController.Shrink(15) end)
+	addCycleRow(PinkHub.TabPages[1], "Hardness Mode", { "Soft", "Medium", "Hard", "Snap" }, function() return Config.Aim.HardnessPreset end, function(v) HardnessController.ApplyPreset(v) end)
+	addCycleRow(PinkHub.TabPages[1], "Hardness %", { 15, 25, 35, 50, 70, 85, 100 }, function() return Config.Aim.HardnessPercent end, function(v) HardnessController.ApplyPercent(v) end)
+	addToggle(PinkHub.TabPages[1], "Da Hood Prediction", function() return Config.Aim.UsePrediction end, function(v) Config.Aim.UsePrediction = v end)
+	addCycleRow(PinkHub.TabPages[1], "Pred Factor", { 0.115, 0.135, 0.155, 0.175 }, function() return Config.Aim.PredictionScale end, function(v) Config.Aim.PredictionScale = v end)
+	addCycleRow(PinkHub.TabPages[1], "Anchor Part", { "Head", "HumanoidRootPart", "UpperTorso" }, function() return Config.Aim.AnchorPart end, function(v) Config.Aim.AnchorPart = v end)
+	addToggle(PinkHub.TabPages[1], "Wall Check", function() return Config.Aim.RequireWallCheck end, function(v) Config.Aim.RequireWallCheck = v end)
+	addToggle(PinkHub.TabPages[1], "Dead Check", function() return Config.Aim.RequireDeadCheck end, function(v) Config.Aim.RequireDeadCheck = v end)
+
+	-- Tab 2: FOV (einzelner FOV-Kreis)
+	addToggle(PinkHub.TabPages[2], "FOV Kreis anzeigen", function() return Config.ESP.ShowSmallFovCircle end, function(v) Config.ESP.ShowSmallFovCircle = v end)
+	addActionRow(PinkHub.TabPages[2], function()
+		return "[+] FOV Kreis groesser (" .. tostring(Config.Aim.SmallFovRadius) .. "px)"
+	end, function() SmallFovController.Grow(15) end)
+	addActionRow(PinkHub.TabPages[2], function()
+		return "[-] FOV Kreis kleiner (" .. tostring(Config.Aim.SmallFovRadius) .. "px)"
+	end, function() SmallFovController.Shrink(15) end)
+	addCycleRow(PinkHub.TabPages[2], "FOV Groesse", { 65, 95, 125, 160, 195 }, function() return Config.Aim.SmallFovRadius end, function(v) SmallFovController.SetRadius(v) end)
+
+	-- Tab 3: Silent (Magic Bullet Redirect + 1 FOV-Kreis)
+	addToggle(PinkHub.TabPages[3], "Magic Bullet / Silent aktiv", function() return Config.SilentAim.Enabled end, function(v)
+		Config.SilentAim.Enabled = v
+		if v then
+			CombatEngine.InstallSafeHooks()
+			CombatEngine.RefreshSilentTarget()
+		elseif not Config.Rage.Enabled then
+			CombatEngine.CachedSilentTarget = nil
+		end
+	end)
+	addActionRow(PinkHub.TabPages[3], function()
+		return "[!] Starkes Magic Preset laden (100% Hit)"
+	end, function()
+		SilentPresetController.ApplyStrong()
+		Config.SilentAim.Enabled = true
+		CombatEngine.InstallSafeHooks()
+		CombatEngine.RefreshSilentTarget()
+	end, true)
+	addToggle(PinkHub.TabPages[3], "FOV Begrenzung (Magic)", function() return Config.SilentAim.RequireDetectionFov end, function(v) Config.SilentAim.RequireDetectionFov = v end)
+	addToggle(PinkHub.TabPages[3], "Silent FOV Kreis zeigen", function() return Config.SilentAim.ShowDetectionFov end, function(v) Config.SilentAim.ShowDetectionFov = v end)
+	addActionRow(PinkHub.TabPages[3], function()
+		return "[+] Silent FOV groesser (" .. tostring(Config.SilentAim.FovRadius) .. "px)"
+	end, function() SilentFovController.Grow(20) end)
+	addActionRow(PinkHub.TabPages[3], function()
+		return "[-] Silent FOV kleiner (" .. tostring(Config.SilentAim.FovRadius) .. "px)"
+	end, function() SilentFovController.Shrink(20) end)
+	addCycleRow(PinkHub.TabPages[3], "Silent FOV Px", { 95, 135, 175, 210 }, function() return Config.SilentAim.FovRadius end, function(v) SilentFovController.SetRadius(v) end)
+	addCycleRow(PinkHub.TabPages[3], "Hit Part", { "Head", "HumanoidRootPart", "UpperTorso" }, function() return Config.SilentAim.HitPart end, function(v) Config.SilentAim.HitPart = v end)
+	addCycleRow(PinkHub.TabPages[3], "Remote Mode", { "Position", "LookAtCFrame", "DirectionUnit" }, function() return Config.SilentAim.RemoteMode end, function(v) Config.SilentAim.RemoteMode = v end)
+	addToggle(PinkHub.TabPages[3], "Silent Prediction", function() return Config.SilentAim.UsePrediction end, function(v) Config.SilentAim.UsePrediction = v end)
+	addCycleRow(PinkHub.TabPages[3], "Silent Pred", { 0.115, 0.135, 0.155, 0.175 }, function() return Config.SilentAim.PredictionFactor end, function(v) Config.SilentAim.PredictionFactor = v end)
+
+	-- Tab 4: Rage (20 Radius · Ultra-Spin · Target-Hits ohne Druecken auf Sachen)
+	addActionRow(PinkHub.TabPages[4], function()
+		RageEngine.GetSelectedPlayer()
+		return "[>] Server-Ziel waehlen: " .. tostring(Config.Rage.SelectedName)
+	end, function()
+		RageEngine.CycleTarget()
+	end, true)
+	addToggle(PinkHub.TabPages[4], "Rage Killing aktiv (20 Radius Ultra-Spin)", function() return Config.Rage.Enabled end, function(v)
+		Config.Rage.Enabled = (v == true) and (not Config.PanicDisabled)
+		if Config.Rage.Enabled then
+			RageEngine.GetSelectedPlayer()
+			CombatEngine.InstallSafeHooks()
+		else
+			CombatEngine.SetForcedRageTarget(nil)
+		end
+	end)
+	addToggle(PinkHub.TabPages[4], "Alle Schuesse auf Target ohne Zielen", function() return Config.Rage.HitRageTargetWithoutAim end, function(v)
+		Config.Rage.HitRageTargetWithoutAim = v
+		if v then
+			CombatEngine.InstallSafeHooks()
+		end
+	end)
+	addToggle(PinkHub.TabPages[4], "Tool Auto-Use beim Tornado", function() return Config.Rage.AutoKill end, function(v)
+		Config.Rage.AutoKill = v
+	end)
+	addCycleRow(PinkHub.TabPages[4], "Tornado Radius", { 20, 40, 10, 35 }, function() return Config.Rage.OrbitRadius end, function(v)
+		Config.Rage.OrbitRadius = v
+	end)
+	addCycleRow(PinkHub.TabPages[4], "Ultra Spin Speed", { 65, 95, 120, 40 }, function() return Config.Rage.SpinSpeed end, function(v)
+		Config.Rage.SpinSpeed = v
+	end)
+	addCycleRow(PinkHub.TabPages[4], "Hoehen-Offset", { 2, 0, 5, -2 }, function() return Config.Rage.HeightOffset end, function(v)
+		Config.Rage.HeightOffset = v
+	end)
+	addToggle(PinkHub.TabPages[4], "Auf Ziel blicken", function() return Config.Rage.FaceTarget end, function(v)
+		Config.Rage.FaceTarget = v
+	end)
+
+	-- Tab 5: Pad
+	addActionRow(PinkHub.TabPages[5], function()
+		if InputLayer.ListeningTarget == "Aim" then
+			return "Druecke jetzt Controller-Button fuer Aim..."
+		end
+		return "Select Aim Button: " .. Config.Input.SelectedAimButton.Name
+	end, function() InputLayer.StartListening("Aim") end)
+	addActionRow(PinkHub.TabPages[5], function()
+		if InputLayer.ListeningTarget == "Menu" then
+			return "Druecke jetzt Controller-Button fuer Menu..."
+		end
+		return "Select Menu Button: " .. Config.Input.SelectedMenuButton.Name
+	end, function() InputLayer.StartListening("Menu") end)
+	addToggle(PinkHub.TabPages[5], "Controller Hotkeys aktiv", function() return Config.AllowControllerHotkeys end, function(v) Config.AllowControllerHotkeys = v end)
+	addCycleRow(PinkHub.TabPages[5], "Stick Deadzone", { 0.05, 0.12, 0.18, 0.25 }, function() return Config.Input.RadialDeadzone end, function(v) Config.Input.RadialDeadzone = v end)
+
+	-- Tab 6: Cam
+	addToggle(PinkHub.TabPages[6], "Freecam aktiv", function() return Config.Freecam.Enabled end, function(v) FreecamEngine.SetEnabled(v) end)
+	addCycleRow(PinkHub.TabPages[6], "Move Speed", { 25, 40, 70, 110 }, function() return Config.Freecam.MoveSpeed end, function(v) Config.Freecam.MoveSpeed = v end)
+	addCycleRow(PinkHub.TabPages[6], "Look Sens", { 0.15, 0.25, 0.40, 0.60 }, function() return Config.Freecam.LookSensitivity end, function(v) Config.Freecam.LookSensitivity = v end)
+
+	-- Tab 7: Move
+	addToggle(PinkHub.TabPages[7], "Auto-Vault", function() return Config.Movement.AutoVault end, function(v) Config.Movement.AutoVault = v end)
+	addToggle(PinkHub.TabPages[7], "Landing Damping", function() return Config.Movement.LandingDamping end, function(v) Config.Movement.LandingDamping = v end)
+	addToggle(PinkHub.TabPages[7], "Potato Grafik", function() return Config.Potato.Enabled end, function(v) PotatoEngine.Apply(v) end)
+	addToggle(PinkHub.TabPages[7], "Schatten aus", function() return Config.Potato.DisableShadows end, function(v) Config.Potato.DisableShadows = v; PotatoEngine.Apply(Config.Potato.Enabled) end)
+
+	-- Tab 8: Cfg
+	addToggle(PinkHub.TabPages[8], "Pinke Schneesterne", function() return Config.Snow.Enabled end, function(v) Config.Snow.Enabled = v end)
+	addToggle(PinkHub.TabPages[8], "Team Check", function() return Config.Aim.TeamCheck end, function(v)
+		Config.Aim.TeamCheck = v
+		Config.SilentAim.TeamCheck = v
+		Config.Triggerbot.TeamCheck = v
+	end)
+	addCycleRow(PinkHub.TabPages[8], "Max Dist Studs", { 200, 350, 500 }, function() return Config.Aim.MaxDistanceStuds end, function(v) Config.Aim.MaxDistanceStuds = v end)
+	addToggle(PinkHub.TabPages[8], "Panic Killswitch", function() return Config.PanicDisabled end, function(v)
+		Config.PanicDisabled = v
+		if v then
+			Config.Misc.AutoStompEnabled = false
+			Config.Rage.Enabled = false
+			CombatEngine.SetForcedRageTarget(nil)
+			AimStateController.SetEnabled(false)
+			FreecamEngine.SetEnabled(false)
+			CombatEngine.CachedSilentTarget = nil
+			TargetEngine.CurrentTarget = nil
+			TargetEngine.LockedUntil = 0
+		end
+	end)
+
+	-- Tab 9: Misc (Gefixter Auto-Stomp 10m + Adonis)
+	addToggle(PinkHub.TabPages[9], "Auto-Stomp (10 Studs Radius)", function() return Config.Misc.AutoStompEnabled end, function(v)
+		Config.Misc.AutoStompEnabled = (v == true) and (not Config.PanicDisabled)
+		if Config.Misc.AutoStompEnabled then
+			MiscController.LastRemoteScan = 0
+			MiscController.FindStompRemotes()
+		end
+	end)
+	addActionRow(PinkHub.TabPages[9], function()
+		return "[>] Adonis Source starten (" .. Config.Misc.AdonisLastStatus .. ")"
+	end, function()
+		MiscController.RunAdonisScript()
+	end)
+
+	local status = Instance.new("TextLabel")
+	status.Size = UDim2.new(1, -16, 0, 20)
+	status.Position = UDim2.new(0, 8, 1, -24)
+	status.BackgroundTransparency = 1
+	status.TextXAlignment = Enum.TextXAlignment.Left
+	status.Font = Enum.Font.Code
+	status.TextSize = 10
+	status.TextColor3 = Config.Theme.Muted
+	status.Text = "ALLES AUS · Stomp10m:OFF · Rage20px · UltraSpin65"
+	status.ZIndex = 6
+	status.Parent = main
+	PinkHub.StatusLabel = status
+
+	local popup = Instance.new("CanvasGroup")
+	popup.Size = UDim2.fromOffset(298, 138)
+	popup.Position = UDim2.new(0.5, -149, 0.5, -69)
+	popup.BackgroundColor3 = Config.Theme.BgTop
+	popup.GroupTransparency = 0
+	popup.Visible = true
+	popup.ZIndex = 30
+	popup.Parent = gui
+	Instance.new("UICorner", popup).CornerRadius = UDim.new(0, 14)
+	local pStroke = Instance.new("UIStroke", popup)
+	pStroke.Color = Config.Theme.Accent
+	pStroke.Thickness = 1.6
+	PinkHub.Popup = popup
+
+	local pTitle = Instance.new("TextLabel")
+	pTitle.Size = UDim2.new(1, -16, 0, 20)
+	pTitle.Position = UDim2.fromOffset(8, 7)
+	pTitle.BackgroundTransparency = 1
+	pTitle.Font = Enum.Font.GothamBold
+	pTitle.TextSize = 12
+	pTitle.TextColor3 = Config.Theme.Text
+	pTitle.Text = Config.Brand.Badge
+	pTitle.Parent = popup
+
+	local pBody = Instance.new("TextLabel")
+	pBody.Size = UDim2.new(1, -16, 0, 54)
+	pBody.Position = UDim2.fromOffset(8, 29)
+	pBody.BackgroundTransparency = 1
+	pBody.TextWrapped = true
+	pBody.Font = Enum.Font.GothamBold
+	pBody.TextSize = 11
+	pBody.TextColor3 = Config.Theme.AccentSoft
+	pBody.Text = Config.Brand.Notice
+	pBody.Parent = popup
+
+	local okBtn = Instance.new("TextButton")
+	okBtn.Size = UDim2.fromOffset(128, 28)
+	okBtn.Position = UDim2.new(0.5, -64, 1, -36)
+	okBtn.BackgroundColor3 = Config.Theme.Accent
+	okBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+	okBtn.Font = Enum.Font.GothamBold
+	okBtn.TextSize = 11
+	okBtn.Text = "Accept / Continue"
+	okBtn.AutoButtonColor = false
+	okBtn.Parent = popup
+	Instance.new("UICorner", okBtn).CornerRadius = UDim.new(0, 8)
+	attachButtonEffects(okBtn, Config.Theme.Accent, Config.Theme.AccentHover)
+
+	okBtn.MouseButton1Click:Connect(function()
+		PinkHub.Accepted = true
+		popup.Visible = false
+		PinkHub.SelectTab(PinkHub.ActiveTab)
+		PinkHub.SetOpen(true)
+	end)
+
+	toggle.MouseButton1Click:Connect(function()
+		PinkHub.SetOpen(not PinkHub.Open)
+	end)
 end
-function _0xC1FB.RefreshSilentTarget()
-if _0x8FA6.PanicDisabled then
-_0xC1FB.CachedSilentTarget = nil
-_0xC1FB.CachedAt = os.clock()
-return nil
-end
-if _0x8FA6.Rage.Enabled and _0x8FA6.Rage.HitRageTargetWithoutAim and _0xC1FB.ForcedRageTarget then
-local _0x9BF5 = _0xC1FB.ForcedRageTarget
-if _0x9BF5.Part and _0x9BF5.Part.Parent and typeof(_0x9BF5.WorldPos) ==string.char(86,101,99,116,111,114,51)then
-_0xC1FB.CachedSilentTarget = _0x9BF5
-_0xC1FB.CachedAt = os.clock()
-return _0x9BF5
-end
-end
-if not _0x8FA6.SilentAim.Enabled then
-_0xC1FB.CachedSilentTarget = nil
-_0xC1FB.CachedAt = os.clock()
-return nil
-end
-local _0xDD80, _0xFE03 = pcall(function()
-return _0xE5FD.FindBestTarget({
-FovRadius = _0x4D65.GetRadius(),
-WallCheck = _0x8FA6.SilentAim.RequireWallCheck,
-DeadCheck = _0x8FA6.SilentAim.RequireDeadCheck,
-FovCheck = _0x8FA6.SilentAim.RequireDetectionFov,
-TeamCheck = _0x8FA6.SilentAim.TeamCheck,
-AnchorPart = _0x8FA6.SilentAim.HitPart,
-UsePrediction = _0x8FA6.SilentAim.UsePrediction,
-PredictionFactor = _0x8FA6.SilentAim.PredictionFactor,
-GravityDrop = _0x8FA6.SilentAim.GravityDrop
-})
+
+-- ============================================================================
+-- 9. BINDINGS & HAUPTSCHLEIFE
+-- ============================================================================
+InputLayer.On("ToggleMenu", function()
+	PinkHub.SetOpen(not PinkHub.Open)
 end)
-if _0xDD80 and _0xFE03 and _0xFE03.Part and _0xFE03.Part.Parent and typeof(_0xFE03.WorldPos) ==string.char(86,101,99,116,111,114,51)then
-_0xC1FB.CachedSilentTarget = _0xFE03
-else
-_0xC1FB.CachedSilentTarget = nil
-end
-_0xC1FB.CachedAt = os.clock()
-return _0xC1FB.CachedSilentTarget
-end
-function _0xC1FB.GetSilentAimTarget()
-if _0x8FA6.PanicDisabled then
-return nil
-end
-if _0x8FA6.Rage.Enabled and _0x8FA6.Rage.HitRageTargetWithoutAim then
-local _0x9BF5 = _0xC1FB.ForcedRageTarget
-if _0x9BF5 and _0x9BF5.Part and _0x9BF5.Part.Parent and typeof(_0x9BF5.WorldPos) ==string.char(86,101,99,116,111,114,51)then
-return _0x9BF5
-end
-end
-if not _0x8FA6.SilentAim.Enabled then
-return nil
-end
-local _0x36AB = os.clock()
-if (_0x36AB - _0xC1FB.CachedAt) > 0.03 then
-_0xC1FB.RefreshSilentTarget()
-end
-local _0x07D5 = _0xC1FB.CachedSilentTarget
-if _0x07D5 and _0x07D5.Part and _0x07D5.Part.Parent and typeof(_0x07D5.WorldPos) ==string.char(86,101,99,116,111,114,51)then
-if _0x8FA6.SilentAim.HitChance >= 100 or math.random(1, 100) <= _0x8FA6.SilentAim.HitChance then
-return _0x07D5
-end
-end
-return nil
-end
-local function _0x9AA0()
-if _0x8FA6.PanicDisabled then return false end
-if _0x8FA6.Rage.Enabled and _0x8FA6.Rage.HitRageTargetWithoutAim and _0xC1FB.ForcedRageTarget then
-return true
-end
-return _0x8FA6.SilentAim.Enabled == true
-end
-local function _0x50AB(originPos, rawDirOrRay, targetPos, isRaycast)
-if typeof(originPos) ~=string.char(86,101,99,116,111,114,51)or typeof(targetPos) ~=string.char(86,101,99,116,111,114,51)then
-return rawDirOrRay
-end
-local _0x3391 = targetPos - originPos
-if _0x3391.Magnitude < 1e-4 then
-return rawDirOrRay
-end
-local _0xD17E = _0x3391.Unit
-if isRaycast then
-local _0xBB3A = (typeof(rawDirOrRay) ==string.char(86,101,99,116,111,114,51)and rawDirOrRay.Magnitude > 1) and rawDirOrRay.Magnitude or math.max(_0x3391.Magnitude + 10, 1000)
-return _0xD17E * _0xBB3A
-else
-local _0xBB3A = (typeof(rawDirOrRay) ==string.char(82,97,121)and rawDirOrRay.Direction.Magnitude > 1) and rawDirOrRay.Direction.Magnitude or math.max(_0x3391.Magnitude + 10, 1000)
-return Ray.new(originPos, _0xD17E * _0xBB3A)
-end
-end
-local function _0xC2DF(_0xA6F7, targetPos)
-if typeof(_0xA6F7) ==string.char(86,101,99,116,111,114,51)then
-if _0x8FA6.SilentAim.RemoteMode ==string.char(68,105,114,101,99,116,105,111,110,85,110,105,116)then
-local _0x4A21 = _0x7B28.GetCamera()
-local _0xA599 = _0x4A21 and _0x4A21.CFrame.Position or targetPos
-local _0xCD12 = targetPos - _0xA599
-return _0xCD12.Magnitude > 1e-4 and _0xCD12.Unit or _0xA6F7
-end
-return targetPos
-elseif typeof(_0xA6F7) ==string.char(67,70,114,97,109,101)then
-if _0x8FA6.SilentAim.RemoteMode ==string.char(76,111,111,107,65,116,67,70,114,97,109,101)then
-return CFrame.lookAt(_0xA6F7.Position, targetPos)
-end
-return CFrame.new(targetPos)
-elseif type(_0xA6F7) ==string.char(116,97,98,108,101)then
-local _0x887B = false
-for k, _0x0846 in pairs(_0xA6F7) do
-if typeof(_0x0846) ==string.char(86,101,99,116,111,114,51)or typeof(_0x0846) ==string.char(67,70,114,97,109,101)then
-_0xA6F7[k] = _0xC2DF(_0x0846, targetPos)
-_0x887B = true
-elseif type(_0x0846) ==string.char(116,97,98,108,101)then
-_0xA6F7[k] = _0xC2DF(_0x0846, targetPos)
-end
-end
-return _0xA6F7, _0x887B
-end
-return _0xA6F7, false
-end
-function _0xC1FB.InstallSafeHooks()
-if _0xC1FB.HooksInstalled then return end
-if type(hookmetamethod) ~=string.char(102,117,110,99,116,105,111,110)then return end
-_0xC1FB.HooksInstalled = true
-local _0x6524 = nil
-pcall(function()
-if _0x750F then
-_0x6524 = _0x750F:GetMouse()
-end
+InputLayer.On("PrevTab", function()
+	PinkHub.SelectTab(PinkHub.ActiveTab - 1)
 end)
-pcall(function()
-local _0x82B4
-_0x82B4 = hookmetamethod(game,string.char(95,95,105,110,100,101,120), function(self, _0x652D)
-if not _0xC1FB.InHook and not _0x1994() and _0x9AA0() and _0x8FA6.SilentAim.HookMouse and _0x6524 and self == _0x6524 then
-if _0x652D ==string.char(72,105,116)or _0x652D ==string.char(84,97,114,103,101,116)or _0x652D ==string.char(85,110,105,116,82,97,121)then
-_0xC1FB.InHook = true
-local _0x98B8 = _0xC1FB.GetSilentAimTarget()
-_0xC1FB.InHook = false
-if _0x98B8 and _0x98B8.Part and _0x98B8.Part.Parent and typeof(_0x98B8.WorldPos) ==string.char(86,101,99,116,111,114,51)then
-if _0x652D ==string.char(72,105,116)then
-return CFrame.new(_0x98B8.WorldPos)
-elseif _0x652D ==string.char(84,97,114,103,101,116)then
-return _0x98B8.Part
-elseif _0x652D ==string.char(85,110,105,116,82,97,121)then
-local _0x4A21 = _0x7B28.GetCamera()
-if _0x4A21 then
-local _0xA599 = _0x4A21.CFrame.Position
-local _0xEB78 = _0x98B8.WorldPos - _0xA599
-if _0xEB78.Magnitude > 1e-4 then
-return Ray.new(_0xA599, _0xEB78.Unit)
-end
-end
-end
-end
-end
-end
-return _0x82B4(self, _0x652D)
+InputLayer.On("NextTab", function()
+	PinkHub.SelectTab(PinkHub.ActiveTab + 1)
 end)
+InputLayer.On("ToggleAim", function()
+	AimStateController.SetEnabled(not Config.Aim.Enabled)
 end)
-pcall(function()
-local _0x07E6
-_0x07E6 = hookmetamethod(game,string.char(95,95,110,97,109,101,99,97,108,108), function(self, ...)
-if not _0xC1FB.InHook and not _0x1994() and _0x9AA0() and _0x8FA6.SilentAim.HookNamecall then
-local _0x5CB0 = _0xA217()
-if _0x5CB0 ==string.char(82,97,121,99,97,115,116)or _0x5CB0 ==string.char(70,105,110,100,80,97,114,116,79,110,82,97,121,87,105,116,104,73,103,110,111,114,101,76,105,115,116)or _0x5CB0 ==string.char(70,105,110,100,80,97,114,116,79,110,82,97,121,87,105,116,104,87,104,105,116,101,108,105,115,116)or _0x5CB0 ==string.char(70,105,110,100,80,97,114,116,79,110,82,97,121)or _0x5CB0 ==string.char(70,105,114,101,83,101,114,118,101,114)or _0x5CB0 ==string.char(73,110,118,111,107,101,83,101,114,118,101,114)then
-_0xC1FB.InHook = true
-local _0x98B8 = _0xC1FB.GetSilentAimTarget()
-_0xC1FB.InHook = false
-if _0x98B8 and typeof(_0x98B8.WorldPos) ==string.char(86,101,99,116,111,114,51)then
-local _0xA885 = { ... }
-if _0x5CB0 ==string.char(82,97,121,99,97,115,116)and typeof(_0xA885[1]) ==string.char(86,101,99,116,111,114,51)then
-_0xA885[2] = _0x50AB(_0xA885[1], _0xA885[2], _0x98B8.WorldPos, true)
-return _0x07E6(self, table.unpack(_0xA885))
-elseif (_0x5CB0 ==string.char(70,105,110,100,80,97,114,116,79,110,82,97,121,87,105,116,104,73,103,110,111,114,101,76,105,115,116)or _0x5CB0 ==string.char(70,105,110,100,80,97,114,116,79,110,82,97,121,87,105,116,104,87,104,105,116,101,108,105,115,116)or _0x5CB0 ==string.char(70,105,110,100,80,97,114,116,79,110,82,97,121)) and typeof(_0xA885[1]) ==string.char(82,97,121)then
-_0xA885[1] = _0x50AB(_0xA885[1].Origin, _0xA885[1], _0x98B8.WorldPos, false)
-return _0x07E6(self, table.unpack(_0xA885))
-elseif _0x5CB0 ==string.char(70,105,114,101,83,101,114,118,101,114)or _0x5CB0 ==string.char(73,110,118,111,107,101,83,101,114,118,101,114)then
-local _0x887B = false
-for i, _0x0846 in ipairs(_0xA885) do
-if typeof(_0x0846) ==string.char(86,101,99,116,111,114,51)or typeof(_0x0846) ==string.char(67,70,114,97,109,101)then
-_0xA885[i] = _0xC2DF(_0x0846, _0x98B8.WorldPos)
-_0x887B = true
-elseif type(_0x0846) ==string.char(116,97,98,108,101)then
-local _0xE4CC, _0xE338 = _0xC2DF(_0x0846, _0x98B8.WorldPos)
-_0xA885[i] = _0xE4CC
-if _0xE338 then _0x887B = true end
-end
-end
-if _0x887B then
-return _0x07E6(self, table.unpack(_0xA885))
-end
-end
-end
-end
-end
-return _0x07E6(self, ...)
+InputLayer.On("ToggleFreecam", function()
+	FreecamEngine.SetEnabled(not FreecamEngine.Active)
+	ContextGuard.NotifySync()
 end)
+InputLayer.On("PanicKillswitch", function()
+	Config.PanicDisabled = not Config.PanicDisabled
+	if Config.PanicDisabled then
+		Config.Misc.AutoStompEnabled = false
+		Config.Rage.Enabled = false
+		CombatEngine.SetForcedRageTarget(nil)
+		AimStateController.SetEnabled(false)
+		FreecamEngine.SetEnabled(false)
+		CombatEngine.CachedSilentTarget = nil
+		TargetEngine.CurrentTarget = nil
+		TargetEngine.LockedUntil = 0
+	end
+	ContextGuard.NotifySync()
+	FovVisual.Update()
 end)
-end
-function _0xC1FB.Step(dt, _0xC1BC)
-if _0x8FA6.PanicDisabled or not _0x8FA6.Aim.Enabled then return end
-local _0x4A21 = _0x7B28.GetCamera()
-if not _0x4A21 or not _0xC1BC then return end
-local _0x5C57 = _0x6964.GetEffectiveRadius()
-local _0x5B00 = _0x8FA6.Aim.RequireSmallFovOnly or _0x8FA6.Aim.RequireFovCheck
-local _0x02E4, _0x816A = _0xE5FD.PassesAllGates(
-_0x4A21, _0xC1BC.Player, _0xC1BC.Character, _0xC1BC.Part, _0xC1BC.WorldPos,
-_0x5C57, _0x8FA6.Aim.RequireWallCheck, _0x8FA6.Aim.RequireDeadCheck, _0x5B00, _0x8FA6.Aim.TeamCheck
-)
-if not _0x02E4 then
-_0xE5FD.CurrentTarget = nil
-return
-end
-if not _0x516B.IsAimKeyActive() or _0x516B.IsManualInputActive() then
-return
-end
-if _0x816A <= _0x8FA6.Aim.DeadzonePx then
-return
-end
-pcall(function()
-local _0xB361 = _0x4A21.CFrame.Position
-local _0x6396 = CFrame.lookAt(_0xB361, _0xC1BC.WorldPos)
-local _0x75F9 = math.clamp(_0x8FA6.Aim.HardnessPercent / 100, 0.05, 1.0)
-local _0x7FCF = _0x4A21.CFrame:Lerp(_0x6396, _0x75F9)
-local _0x4D40 = math.rad(_0x8FA6.Input.MaxTurnRateDegPerSec * math.clamp(dt or (1 / 60), 1 / 240, 0.1))
-local _0xF8C5 = _0x4A21.CFrame.LookVector
-local _0xA583 = _0x7FCF.LookVector
-local _0xEF8D = math.acos(math.clamp(_0xF8C5:Dot(_0xA583), -1, 1))
-if _0xEF8D > _0x4D40 and _0xEF8D > 1e-5 then
-_0xA583 = _0xF8C5:Lerp(_0xA583, _0x4D40 / _0xEF8D).Unit
-end
-_0x4A21.CFrame = CFrame.lookAt(_0xB361, _0xB361 + _0xA583)
+
+HardnessController.ApplyPreset(Config.Aim.HardnessPreset)
+SmallFovController.SetRadius(Config.Aim.SmallFovRadius)
+SilentFovController.SetRadius(Config.SilentAim.FovRadius)
+PinkHub.Mount()
+FovVisual.Update()
+
+local renderConn = RunService.RenderStepped:Connect(function(dt)
+	local safeDt = math.clamp(dt or (1 / 60), 1 / 240, 0.1)
+	pcall(function() InputLayer.Update(safeDt) end)
+	pcall(function() FovVisual.Update() end)
+	pcall(function()
+		PinkSnowSystem.Step(safeDt, PinkHub.Open and (PinkHub.Main and PinkHub.Main.Visible))
+	end)
+
+	local target = nil
+	local okTarget, resTarget = pcall(function()
+		return TargetEngine.Step()
+	end)
+	if okTarget then
+		target = resTarget
+	end
+
+	pcall(function() RageEngine.Step(safeDt) end)
+	pcall(function() MiscController.StepAutoStomp() end)
+	pcall(function()
+		if Config.SilentAim.Enabled or (Config.Rage.Enabled and Config.Rage.HitRageTargetWithoutAim) then
+			CombatEngine.RefreshSilentTarget()
+		end
+	end)
+	pcall(function() CombatEngine.Step(safeDt, target) end)
+	pcall(function() FreecamEngine.Step(safeDt) end)
+	pcall(function() MovementEngine.Step() end)
+
+	if PinkHub.StatusLabel and PinkHub.Open then
+		local fps = math.floor(1 / math.max(safeDt, 1 / 240))
+		PinkHub.StatusLabel.Text = string.format(
+			"FPS:%d | Stomp10m:%s | Rage:%s | Target:%s",
+			fps,
+			Config.Misc.AutoStompEnabled and "ON" or "OFF",
+			Config.Rage.Enabled and "ON" or "OFF",
+			tostring(Config.Rage.SelectedName)
+		)
+	end
 end)
-endlocal _0x4AF0 = {
-Angle = 0,
-LastAttack = 0
-}
-function _0x4AF0.GetServerPlayers()
-local _0x4F5D = {}
-for _0x66C2, _0x6058 in ipairs(_0xC75B:GetPlayers()) do
-if _0x6058 ~= _0x750F and _0x6058.Parent then
-table.insert(_0x4F5D, _0x6058)
-end
-end
-table.sort(_0x4F5D, function(a, _0xC156)
-return string.lower(a.Name) < string.lower(_0xC156.Name)
-end)
-return _0x4F5D
-end
-function _0x4AF0.GetSelectedPlayer()
-if _0x8FA6.Rage.SelectedUserId then
-for _0x66C2, _0x6058 in ipairs(_0xC75B:GetPlayers()) do
-if _0x6058 ~= _0x750F and _0x6058.UserId == _0x8FA6.Rage.SelectedUserId and _0x6058.Parent then
-_0x8FA6.Rage.SelectedName = _0x6058.Name
-return _0x6058
-end
-end
-end
-local _0x4F5D = _0x4AF0.GetServerPlayers()
-if #_0x4F5D > 0 then
-_0x8FA6.Rage.SelectedUserId = _0x4F5D[1].UserId
-_0x8FA6.Rage.SelectedName = _0x4F5D[1].Name
-return _0x4F5D[1]
-end
-_0x8FA6.Rage.SelectedUserId = nil
-_0x8FA6.Rage.SelectedName =string.char(75,101,105,110,32,90,105,101,108)return nil
-end
-function _0x4AF0.CycleTarget()
-local _0x4F5D = _0x4AF0.GetServerPlayers()
-if #_0x4F5D == 0 then
-_0x8FA6.Rage.SelectedUserId = nil
-_0x8FA6.Rage.SelectedName =string.char(75,101,105,110,32,90,105,101,108)_0xC1FB.SetForcedRageTarget(nil)
-_0x7B28.NotifySync()
-return nil
-end
-local _0xAA25 = 1
-for i, _0x6058 in ipairs(_0x4F5D) do
-if _0x6058.UserId == _0x8FA6.Rage.SelectedUserId then
-_0xAA25 = (i % #_0x4F5D) + 1
-break
-end
-end
-local _0x98B8 = _0x4F5D[_0xAA25]
-_0x8FA6.Rage.SelectedUserId = _0x98B8.UserId
-_0x8FA6.Rage.SelectedName = _0x98B8.Name
-_0x7B28.NotifySync()
-return _0x98B8
-end
-local function _0x119E(_0xEC09)
-pcall(function()
-if _0xEC09 then
-local _0x8976 = _0xEC09:FindFirstChildOfClass(string.char(84,111,111,108))
-if _0x8976 and type(_0x8976.Activate) ==string.char(102,117,110,99,116,105,111,110)then
-_0x8976:Activate()
-end
-end
-end)
-end
-function _0x4AF0.Step(dt)
-if _0x8FA6.PanicDisabled or not _0x8FA6.Rage.Enabled then
-_0xC1FB.SetForcedRageTarget(nil)
-return
-end
-local _0xFC7A = _0x4AF0.GetSelectedPlayer()
-if not _0xFC7A or not _0xFC7A.Character then
-_0xC1FB.SetForcedRageTarget(nil)
-return
-end
-local _0xEB9C = _0x6435(_0xFC7A.Character, _0x8FA6.SilentAim.HitPart)
-if not _0xEB9C or not _0xEB9C.Parent then
-_0xC1FB.SetForcedRageTarget(nil)
-return
-end
-local _0xE427 = _0xF903.PredictDaHoodPosition(
-_0xEB9C,
-_0x8FA6.SilentAim.UsePrediction,
-_0x8FA6.SilentAim.PredictionFactor,
-_0x8FA6.SilentAim.GravityDrop
-)
-if _0x8FA6.Rage.HitRageTargetWithoutAim then
-_0xC1FB.InstallSafeHooks()
-_0xC1FB.SetForcedRageTarget({
-Player = _0xFC7A,
-UserId = _0xFC7A.UserId,
-Character = _0xFC7A.Character,
-Part = _0xEB9C,
-WorldPos = _0xE427,
-UpdatedAt = os.clock()
-})
-else
-_0xC1FB.SetForcedRageTarget(nil)
-end
-local _0xEC09, _0xF1A3, _0x81C1 = _0x7B28.GetLocalCharacter()
-if not _0xEC09 or not _0xF1A3 or not _0x81C1 then
-return
-end
-local _0xA8F1 = tonumber(_0x8FA6.Rage.OrbitRadius) or 20
-local _0xD339 = tonumber(_0x8FA6.Rage.SpinSpeed) or 65
-local _0xEEF6 = tonumber(_0x8FA6.Rage.HeightOffset) or 2
-_0x4AF0.Angle = (_0x4AF0.Angle + _0xD339 * dt) % (math.pi * 2)
-local _0x2F93 = _0xEB9C.Position
-local _0x0B4E = math.cos(_0x4AF0.Angle) * _0xA8F1
-local _0xF63E = math.sin(_0x4AF0.Angle) * _0xA8F1
-local _0x2E87 = Vector3.new(_0x2F93.X + _0x0B4E, _0x2F93.Y + _0xEEF6, _0x2F93.Z + _0xF63E)
-pcall(function()
-_0x81C1.AssemblyLinearVelocity = Vector3.zero
-_0x81C1.AssemblyAngularVelocity = Vector3.zero
-if _0x8FA6.Rage.FaceTarget then
-_0x81C1.CFrame = CFrame.lookAt(_0x2E87, _0x2F93)
-else
-_0x81C1.CFrame = CFrame.new(_0x2E87) * CFrame.Angles(0, _0x4AF0.Angle, 0)
-end
-end)
-if _0x8FA6.Rage.AutoKill then
-local _0x36AB = os.clock()
-if (_0x36AB - _0x4AF0.LastAttack) >= (tonumber(_0x8FA6.Rage.KillInterval) or 0.08) then
-_0x4AF0.LastAttack = _0x36AB
-_0x119E(_0xEC09)
-end
-end
-endlocal _0x7CDD = {
-SingleFrame = nil,
-SingleStroke = nil,
-SingleDrawing = nil,
-UseDrawing = false
-}
-function _0x7CDD.Init(parentGui)
-for _0x66C2, oldName in ipairs({string.char(89,122,120,83,109,97,108,108,70,111,118,67,105,114,99,108,101),string.char(89,122,120,83,105,108,101,110,116,68,101,116,101,99,116,105,111,110,70,111,118,67,105,114,99,108,101),string.char(89,122,120,83,105,110,103,108,101,70,111,118,67,105,114,99,108,101)}) do
-local _0x543E = parentGui:FindFirstChild(oldName)
-if _0x543E then _0x543E:Destroy() end
-end
-local _0x3C4F = Instance.new(string.char(70,114,97,109,101))
-_0x3C4F.Name =string.char(89,122,120,83,105,110,103,108,101,70,111,118,67,105,114,99,108,101)_0x3C4F.AnchorPoint = Vector2.new(0.5, 0.5)
-_0x3C4F.Position = UDim2.fromScale(0.5, 0.5)
-_0x3C4F.BackgroundTransparency = 1
-_0x3C4F.Visible = false
-_0x3C4F.Parent = parentGui
-Instance.new(string.char(85,73,67,111,114,110,101,114), _0x3C4F).CornerRadius = UDim.new(1, 0)
-local _0x85C2 = Instance.new(string.char(85,73,83,116,114,111,107,101), _0x3C4F)
-_0x85C2.Color = _0x8FA6.Theme.FovColor
-_0x85C2.Thickness = _0x8FA6.ESP.FovThickness
-_0x7CDD.SingleFrame = _0x3C4F
-_0x7CDD.SingleStroke = _0x85C2
-pcall(function()
-if type(Drawing) ==string.char(116,97,98,108,101)and type(Drawing.new) ==string.char(102,117,110,99,116,105,111,110)then
-local _0x9C2E = Drawing.new(string.char(67,105,114,99,108,101))
-_0x9C2E.Visible = false
-_0x9C2E.Thickness = _0x8FA6.ESP.FovThickness
-_0x9C2E.NumSides = _0x8FA6.ESP.FovNumSides
-_0x9C2E.Filled = false
-_0x9C2E.Color = _0x8FA6.Theme.FovColor
-_0x7CDD.SingleDrawing = _0x9C2E
-_0x7CDD.UseDrawing = true
-end
-end)
-end
-function _0x7CDD.Update()
-local _0xB0C4 = false
-local _0xA8F1 = _0x6964.GetEffectiveRadius()
-if not _0x8FA6.PanicDisabled then
-if _0x8FA6.SilentAim.Enabled and _0x8FA6.SilentAim.ShowDetectionFov and _0x8FA6.SilentAim.RequireDetectionFov then
-_0xB0C4 = true
-_0xA8F1 = _0x4D65.GetRadius()
-elseif _0x8FA6.ESP.ShowSmallFovCircle then
-_0xB0C4 = true
-_0xA8F1 = _0x6964.GetEffectiveRadius()
-end
-end
-_0xA8F1 = math.clamp(_0xA8F1, 20, 260)
-if _0x7CDD.UseDrawing and _0x7CDD.SingleDrawing then
-if _0x7CDD.SingleFrame then
-_0x7CDD.SingleFrame.Visible = false
-end
-local _0x4A21 = _0x7B28.GetCamera()
-local _0xF3F8 = _0xA7BC(_0x4A21)
-pcall(function()
-_0x7CDD.SingleDrawing.Visible = _0xB0C4
-_0x7CDD.SingleDrawing.Radius = _0xA8F1
-_0x7CDD.SingleDrawing.Thickness = _0x8FA6.ESP.FovThickness
-_0x7CDD.SingleDrawing.Color = _0x8FA6.Theme.FovColor
-_0x7CDD.SingleDrawing.Position = _0xF3F8
-end)
-else
-if _0x7CDD.SingleDrawing then
-pcall(function() _0x7CDD.SingleDrawing.Visible = false end)
-end
-if _0x7CDD.SingleFrame and _0x7CDD.SingleStroke then
-_0x7CDD.SingleFrame.Visible = _0xB0C4
-_0x7CDD.SingleFrame.Size = UDim2.fromOffset(_0xA8F1 * 2, _0xA8F1 * 2)
-_0x7CDD.SingleStroke.Color = _0x8FA6.Theme.FovColor
-_0x7CDD.SingleStroke.Thickness = _0x8FA6.ESP.FovThickness
-end
-end
-end
-local _0x80B9 = {
-Active = false,
-Velocity = Vector3.zero,
-Yaw = 0,
-Pitch = 0,
-SavedCameraType = nil
-}
-function _0x80B9.SetEnabled(_0x8E50)
-if _0x8FA6.PanicDisabled then _0x8E50 = false end
-if _0x80B9.Active == _0x8E50 then return end
-_0x80B9.Active = _0x8E50
-_0x8FA6.Freecam.Enabled = _0x8E50
-local _0x4A21 = _0x7B28.GetCamera()
-if not _0x4A21 then return end
-if _0x8E50 then
-_0x80B9.SavedCameraType = _0x4A21.CameraType
-_0x4A21.CameraType = Enum.CameraType.Scriptable
-local _0x66C2, _0x80F2, _0xD694 = _0x4A21.CFrame:ToEulerAnglesYXZ()
-_0x80B9.Yaw, _0x80B9.Pitch = _0x80F2, _0xD694
-_0x80B9.Velocity = Vector3.zero
-else
-_0x4A21.CameraType = _0x80B9.SavedCameraType or Enum.CameraType.Custom
-_0x80B9.Velocity = Vector3.zero
-if _0x8FA6.Freecam.ClearTargetOnExit then
-_0xE5FD.CurrentTarget = nil
-end
-end
-end
-function _0x80B9.Step(dt)
-if not _0x80B9.Active or _0x8FA6.PanicDisabled then return end
-local _0x4A21 = _0x7B28.GetCamera()
-if not _0x4A21 then return end
-local _0x4C23 = _0x516B.FilteredLook
-local _0xC517 = math.rad(_0x8FA6.Freecam.LookSensitivity * 180) * dt
-_0x80B9.Yaw = _0x80B9.Yaw - _0x4C23.X * _0xC517
-_0x80B9.Pitch = math.clamp(_0x80B9.Pitch + _0x4C23.Y * _0xC517, math.rad(-85), math.rad(85))
-local _0xB9BC = CFrame.fromEulerAnglesYXZ(_0x80B9.Pitch, _0x80B9.Yaw, 0)
-local _0x9653 = _0x516B.StickMove
-local _0x41F4 = 0
-if _0x51F6:IsKeyDown(Enum.KeyCode.E) then _0x41F4 = _0x41F4 + 1 end
-if _0x51F6:IsKeyDown(Enum.KeyCode.Q) then _0x41F4 = _0x41F4 - 1 end
-local _0x57FF = (_0xB9BC.RightVector * _0x9653.X) + (_0xB9BC.LookVector * _0x9653.Y) + Vector3.new(0, _0x41F4, 0)
-if _0x57FF.Magnitude > 1 then _0x57FF = _0x57FF.Unit end
-local _0x6F0F = _0x57FF * _0x8FA6.Freecam.MoveSpeed
-local _0x697C = _0x57FF.Magnitude > 0.01 and _0x8FA6.Freecam.Acceleration or _0x8FA6.Freecam.Deceleration
-_0x80B9.Velocity = _0x80B9.Velocity:Lerp(_0x6F0F, math.clamp(_0x697C * dt * 60, 0.02, 1))
-_0x4A21.CFrame = CFrame.new(_0x4A21.CFrame.Position + _0x80B9.Velocity * dt) * _0xB9BC
-end
-local _0xC0F8 = {}
-function _0xC0F8.Step()
-if _0x8FA6.PanicDisabled or _0x80B9.Active then return end
-local _0x96C2, _0x34A1, _0x1A07 = _0x7B28.GetLocalCharacter()
-if not _0x96C2 or not _0x34A1 or not _0x1A07 then return end
-local _0x8E50 = _0x34A1:GetState()
-if _0x8FA6.Movement.AutoVault and (_0x8E50 == Enum.HumanoidStateType.Running or _0x8E50 == Enum.HumanoidStateType.Freefall) then
-pcall(function()
-local _0x0416 = RaycastParams.new()
-_0x0416.FilterType = Enum.RaycastFilterType.Exclude
-_0x0416.FilterDescendantsInstances = { _0x96C2 }
-local _0xA2F7 = workspace:Raycast(_0x1A07.Position, _0x1A07.CFrame.LookVector * _0x8FA6.Movement.VaultCheckDistance, _0x0416)
-if _0xA2F7 then
-local _0x0DE2 = workspace:Raycast(_0xA2F7.Position + Vector3.new(0, _0x8FA6.Movement.VaultStepHeight, 0), Vector3.new(0, -_0x8FA6.Movement.VaultStepHeight, 0), _0x0416)
-if not _0x0DE2 then
-_0x34A1.Jump = true
-end
-end
-end)
-end
-if _0x8FA6.Movement.LandingDamping and _0x8E50 == Enum.HumanoidStateType.Landed then
-pcall(function()
-local _0x0846 = _0x1A07.AssemblyLinearVelocity
-_0x1A07.AssemblyLinearVelocity = Vector3.new(_0x0846.X, _0x0846.Y * (1 - _0x8FA6.Movement.LandingDampingFactor), _0x0846.Z)
-end)
-end
-endlocal _0x78D4 = {
-Container = nil,
-Stars = {},
-Glyphs = {string.char(226,156,166),string.char(226,156,167),string.char(226,157,132),string.char(226,156,182)}
-}
-local function _0x797A(star, parentWidth, parentHeight, startRandomY)
-local _0x288E = math.random(_0x8FA6.Snow.MinSize, _0x8FA6.Snow.MaxSize)
-local _0x15AF = math.random(4, math.max(8, parentWidth - _0x288E - 4))
-local _0x8C70 = startRandomY and math.random(-parentHeight, parentHeight) or -_0x288E - math.random(2, 24)
-star.Size = _0x288E
-star.X = _0x15AF
-star.Y = _0x8C70
-star.Speed = math.random(_0x8FA6.Snow.MinSpeed, _0x8FA6.Snow.MaxSpeed)
-star.DriftAmp = math.random(6, 18)
-star.DriftFreq = math.random(15, 35) * 0.1
-star.Phase = math.random() * math.pi * 2
-star.RotSpeed = math.random(-70, 70)
-star.Angle = math.random(0, 360)
-local _0xB113 = star.Label
-if _0xB113 and _0xB113.Parent then
-_0xB113.Text = _0x78D4.Glyphs[math.random(1, #_0x78D4.Glyphs)]
-_0xB113.TextSize = _0x288E
-_0xB113.Position = UDim2.fromOffset(star.X, star.Y)
-_0xB113.Rotation = star.Angle
-_0xB113.TextColor3 = (math.random() > 0.4) and _0x8FA6.Theme.SnowPink or _0x8FA6.Theme.SnowBright
-_0xB113.TextTransparency = math.random(5, 28) * 0.01
-end
-end
-function _0x78D4.Mount(parentPage)
-if not parentPage then return end
-local _0x543E = parentPage:FindFirstChild(string.char(89,122,120,80,105,110,107,83,110,111,119,76,97,121,101,114))
-if _0x543E then
-_0x543E:Destroy()
-end
-_0x78D4.Stars = {}
-local _0x91FE = Instance.new(string.char(70,114,97,109,101))
-_0x91FE.Name =string.char(89,122,120,80,105,110,107,83,110,111,119,76,97,121,101,114)_0x91FE.Size = UDim2.fromScale(1, 1)
-_0x91FE.BackgroundTransparency = 1
-_0x91FE.BorderSizePixel = 0
-_0x91FE.ZIndex = 20
-_0x91FE.ClipsDescendants = true
-_0x91FE.Parent = parentPage
-_0x78D4.Container = _0x91FE
-local _0x1B29 = math.max(120, parentPage.AbsoluteSize.X)
-local _0xA1FE = math.max(120, parentPage.AbsoluteSize.Y)
-for i = 1, _0x8FA6.Snow.StarCount do
-local _0xB113 = Instance.new(string.char(84,101,120,116,76,97,98,101,108))
-_0xB113.Name =string.char(80,105,110,107,83,116,97,114,95).. tostring(i)
-_0xB113.BackgroundTransparency = 1
-_0xB113.Font = Enum.Font.GothamBold
-_0xB113.TextColor3 = _0x8FA6.Theme.SnowPink
-_0xB113.ZIndex = 21
-_0xB113.Parent = _0x91FE
-local _0x67B5 = { Label = _0xB113 }
-_0x797A(_0x67B5, _0x1B29, _0xA1FE, true)
-table.insert(_0x78D4.Stars, _0x67B5)
-end
-end
-function _0x78D4.Step(dt, isVisible)
-local _0x91FE = _0x78D4.Container
-if not _0x91FE or not _0x91FE.Parent then return end
-if not _0x8FA6.Snow.Enabled or not isVisible then
-_0x91FE.Visible = false
-return
-end
-_0x91FE.Visible = true
-local _0x1B29 = math.max(120, _0x91FE.AbsoluteSize.X)
-local _0xA1FE = math.max(120, _0x91FE.AbsoluteSize.Y)
-local _0x36AB = os.clock()
-for _0x66C2, star in ipairs(_0x78D4.Stars) do
-star.Y = star.Y + star.Speed * dt
-star.Angle = (star.Angle + star.RotSpeed * dt) % 360
-local _0x75A4 = math.sin(_0x36AB * star.DriftFreq + star.Phase) * star.DriftAmp
-local _0x427C = math.clamp(star.X + _0x75A4, 0, math.max(0, _0x1B29 - star.Size))
-if star.Y > (_0xA1FE + star.Size) then
-_0x797A(star, _0x1B29, _0xA1FE, false)
-else
-local _0xB113 = star.Label
-if _0xB113 and _0xB113.Parent then
-_0xB113.Position = UDim2.fromOffset(_0x427C, star.Y)
-_0xB113.Rotation = star.Angle
-end
-end
-end
-endlocal _0x760C = {
-Tabs = {string.char(65,105,109),string.char(70,79,86),string.char(83,105,108,101,110,116),string.char(82,97,103,101),string.char(80,97,100),string.char(67,97,109),string.char(77,111,118,101),string.char(67,102,103),string.char(77,105,115,99)},
-ActiveTab = 1,
-Open = false,
-Accepted = false,
-Main = nil,
-Popup = nil,
-StatusLabel = nil,
-TabButtons = {},
-TabPages = {}
-}
-local function _0x3D82(btn, baseColor, hoverColor)
-btn.MouseEnter:Connect(function()
-_0xB01F(btn, _0x5AE0, { BackgroundColor3 = hoverColor })
-end)
-btn.MouseLeave:Connect(function()
-_0xB01F(btn, _0x5AE0, { BackgroundColor3 = baseColor })
-end)
-btn.MouseButton1Down:Connect(function()
-_0xB01F(btn, _0x5AE0, { Size = UDim2.new(btn.Size.X.Scale, btn.Size.X.Offset, btn.Size.Y.Scale, math.max(18, btn.Size.Y.Offset - 1)) })
-end)
-btn.MouseButton1Up:Connect(function()
-_0xB01F(btn, _0x5AE0, { Size = UDim2.new(btn.Size.X.Scale, btn.Size.X.Offset, btn.Size.Y.Scale, btn.Size.Y.Offset + 1) })
-end)
-end
-local function _0x39E0(parent, text, getter, setter)
-local _0xA504 = Instance.new(string.char(84,101,120,116,66,117,116,116,111,110))
-_0xA504.Size = UDim2.new(1, 0, 0, 29)
-_0xA504.BackgroundColor3 = _0x8FA6.Theme.Panel
-_0xA504.BackgroundTransparency = 0.08
-_0xA504.Text =""_0xA504.AutoButtonColor = false
-_0xA504.ZIndex = 5
-_0xA504.Parent = parent
-Instance.new(string.char(85,73,67,111,114,110,101,114), _0xA504).CornerRadius = UDim.new(0, 9)
-local _0x85C2 = Instance.new(string.char(85,73,83,116,114,111,107,101), _0xA504)
-_0x85C2.Color = _0x8FA6.Theme.Accent
-_0x85C2.Thickness = 1.05
-_0x85C2.Transparency = 0.25
-local _0xB113 = Instance.new(string.char(84,101,120,116,76,97,98,101,108))
-_0xB113.Size = UDim2.new(1, -68, 1, 0)
-_0xB113.Position = UDim2.fromOffset(10, 0)
-_0xB113.BackgroundTransparency = 1
-_0xB113.TextXAlignment = Enum.TextXAlignment.Left
-_0xB113.Font = Enum.Font.GothamBold
-_0xB113.TextSize = 11
-_0xB113.TextColor3 = _0x8FA6.Theme.Text
-_0xB113.Text = text
-_0xB113.ZIndex = 6
-_0xB113.Parent = _0xA504
-local _0x2976 = Instance.new(string.char(84,101,120,116,76,97,98,101,108))
-_0x2976.Size = UDim2.fromOffset(48, 19)
-_0x2976.Position = UDim2.new(1, -56, 0.5, -9.5)
-_0x2976.Font = Enum.Font.GothamBold
-_0x2976.TextSize = 10
-_0x2976.ZIndex = 6
-_0x2976.Parent = _0xA504
-Instance.new(string.char(85,73,67,111,114,110,101,114), _0x2976).CornerRadius = UDim.new(0, 6)
-local _0xFEFB = Instance.new(string.char(85,73,83,116,114,111,107,101), _0x2976)
-_0xFEFB.Color = _0x8FA6.Theme.Accent
-_0xFEFB.Thickness = 1
-_0xFEFB.Transparency = 0.25
-local function _0x3B94()
-local _0xA6F7 = getter() == true
-_0x2976.Text = _0xA6F7 andstring.char(79,78)orstring.char(79,70,70)_0xB01F(_0x2976, _0x5AE0, {
-BackgroundColor3 = _0xA6F7 and _0x8FA6.Theme.OnBg or _0x8FA6.Theme.OffBg,
-TextColor3 = _0xA6F7 and Color3.fromRGB(255, 255, 255) or _0x8FA6.Theme.AccentSoft
-})
-_0xB01F(_0x85C2, _0x5AE0, {
-Transparency = _0xA6F7 and 0.05 or 0.3,
-Thickness = _0xA6F7 and 1.35 or 1.05
-})
-end
-_0x3B94()
-_0x7B28.RegisterSync(_0x3B94)
-_0xA504.MouseEnter:Connect(function()
-_0xB01F(_0xA504, _0x5AE0, { BackgroundColor3 = _0x8FA6.Theme.PanelHover })
-end)
-_0xA504.MouseLeave:Connect(function()
-_0xB01F(_0xA504, _0x5AE0, { BackgroundColor3 = _0x8FA6.Theme.Panel })
-end)
-_0xA504.MouseButton1Click:Connect(function()
-setter(not (getter() == true))
-_0x7B28.NotifySync()
-_0x7CDD.Update()
-end)
-return _0xA504
-end
-local function _0x2EFD(parent, prefix, options, getter, setter)
-local _0xA504 = Instance.new(string.char(84,101,120,116,66,117,116,116,111,110))
-_0xA504.Size = UDim2.new(1, 0, 0, 29)
-_0xA504.BackgroundColor3 = _0x8FA6.Theme.PanelAlt
-_0xA504.BackgroundTransparency = 0.08
-_0xA504.Text =""_0xA504.AutoButtonColor = false
-_0xA504.ZIndex = 5
-_0xA504.Parent = parent
-Instance.new(string.char(85,73,67,111,114,110,101,114), _0xA504).CornerRadius = UDim.new(0, 9)
-local _0x85C2 = Instance.new(string.char(85,73,83,116,114,111,107,101), _0xA504)
-_0x85C2.Color = _0x8FA6.Theme.Accent
-_0x85C2.Thickness = 1.05
-_0x85C2.Transparency = 0.25
-local _0xB113 = Instance.new(string.char(84,101,120,116,76,97,98,101,108))
-_0xB113.Size = UDim2.new(1, -16, 1, 0)
-_0xB113.Position = UDim2.fromOffset(10, 0)
-_0xB113.BackgroundTransparency = 1
-_0xB113.TextXAlignment = Enum.TextXAlignment.Left
-_0xB113.Font = Enum.Font.Code
-_0xB113.TextSize = 10
-_0xB113.TextColor3 = _0x8FA6.Theme.Text
-_0xB113.ZIndex = 6
-_0xB113.Parent = _0xA504
-local function _0x7A7C()
-_0xB113.Text = prefix ..string.char(58,32).. tostring(getter())
-end
-_0x7A7C()
-_0x7B28.RegisterSync(_0x7A7C)
-_0xA504.MouseEnter:Connect(function()
-_0xB01F(_0xA504, _0x5AE0, { BackgroundColor3 = _0x8FA6.Theme.PanelHover })
-_0xB01F(_0x85C2, _0x5AE0, { Transparency = 0.08 })
-end)
-_0xA504.MouseLeave:Connect(function()
-_0xB01F(_0xA504, _0x5AE0, { BackgroundColor3 = _0x8FA6.Theme.PanelAlt })
-_0xB01F(_0x85C2, _0x5AE0, { Transparency = 0.25 })
-end)
-_0xA504.MouseButton1Click:Connect(function()
-local _0x782C = getter()
-local _0x3C90 = options[1]
-for i, _0x0846 in ipairs(options) do
-if tostring(_0x0846) == tostring(_0x782C) then
-_0x3C90 = options[(i % #options) + 1]
-break
-end
-end
-setter(_0x3C90)
-_0x7B28.NotifySync()
-_0x7CDD.Update()
-end)
-return _0xA504
-end
-local function _0xCB0D(parent, textGetter, onClick, accentBoost)
-local _0xA504 = Instance.new(string.char(84,101,120,116,66,117,116,116,111,110))
-_0xA504.Size = UDim2.new(1, 0, 0, 29)
-_0xA504.BackgroundColor3 = accentBoost and _0x8FA6.Theme.Accent or _0x8FA6.Theme.PanelAlt
-_0xA504.BackgroundTransparency = accentBoost and 0.05 or 0.08
-_0xA504.Text =""_0xA504.AutoButtonColor = false
-_0xA504.ZIndex = 5
-_0xA504.Parent = parent
-Instance.new(string.char(85,73,67,111,114,110,101,114), _0xA504).CornerRadius = UDim.new(0, 9)
-local _0x85C2 = Instance.new(string.char(85,73,83,116,114,111,107,101), _0xA504)
-_0x85C2.Color = accentBoost and Color3.fromRGB(255, 225, 242) or _0x8FA6.Theme.Accent
-_0x85C2.Thickness = accentBoost and 1.35 or 1.05
-_0x85C2.Transparency = accentBoost and 0.1 or 0.25
-local _0xB113 = Instance.new(string.char(84,101,120,116,76,97,98,101,108))
-_0xB113.Size = UDim2.new(1, -16, 1, 0)
-_0xB113.Position = UDim2.fromOffset(10, 0)
-_0xB113.BackgroundTransparency = 1
-_0xB113.TextXAlignment = Enum.TextXAlignment.Left
-_0xB113.Font = Enum.Font.Code
-_0xB113.TextSize = 10
-_0xB113.TextColor3 = accentBoost and Color3.fromRGB(255, 255, 255) or _0x8FA6.Theme.Text
-_0xB113.ZIndex = 6
-_0xB113.Parent = _0xA504
-local function _0x7A7C()
-_0xB113.Text = textGetter()
-end
-_0x7A7C()
-_0x7B28.RegisterSync(_0x7A7C)
-_0xA504.MouseEnter:Connect(function()
-_0xB01F(_0xA504, _0x5AE0, { BackgroundColor3 = accentBoost and _0x8FA6.Theme.AccentHover or _0x8FA6.Theme.PanelHover })
-_0xB01F(_0x85C2, _0x5AE0, { Transparency = 0.05 })
-end)
-_0xA504.MouseLeave:Connect(function()
-_0xB01F(_0xA504, _0x5AE0, {
-BackgroundColor3 = accentBoost and _0x8FA6.Theme.Accent or _0x8FA6.Theme.PanelAlt,
-Transparency = accentBoost and 0.05 or 0.08
-})
-end)
-_0xA504.MouseButton1Click:Connect(function()
-onClick()
-_0x7B28.NotifySync()
-_0x7CDD.Update()
-end)
-return _0xA504
-end
-function _0x760C.SetOpen(openState)
-if not _0x760C.Accepted and openState then
-if _0x760C.Popup then
-_0x760C.Popup.Visible = true
-_0xB01F(_0x760C.Popup, _0xF153, { GroupTransparency = 0 })
-end
-return
-end
-_0x760C.Open = openState
-if not _0x760C.Main then return end
-if openState then
-_0x760C.Main.Visible = true
-_0x760C.Main.GroupTransparency = 1
-_0x760C.Main.Size = UDim2.fromOffset(396, 266)
-_0xB01F(_0x760C.Main, _0xF153, {
-GroupTransparency = 0,
-Size = UDim2.fromOffset(420, 278)
-})
-else
-local _0x9F3B = _0xB01F(_0x760C.Main, _0x5AE0, {
-GroupTransparency = 1,
-Size = UDim2.fromOffset(396, 266)
-})
-if _0x9F3B then
-_0x9F3B.Completed:Once(function()
-if not _0x760C.Open and _0x760C.Main then
-_0x760C.Main.Visible = false
-end
-end)
-else
-_0x760C.Main.Visible = false
-end
-end
-end
-function _0x760C.SelectTab(_0x7D94)
-local _0x6782 = #_0x760C.Tabs
-_0x760C.ActiveTab = ((_0x7D94 - 1) % _0x6782) + 1
-for i, btn in ipairs(_0x760C.TabButtons) do
-local _0xEAA1 = (i == _0x760C.ActiveTab)
-_0xB01F(btn, _0x5AE0, {
-BackgroundColor3 = _0xEAA1 and _0x8FA6.Theme.Accent or _0x8FA6.Theme.Panel,
-TextColor3 = _0xEAA1 and Color3.fromRGB(255, 255, 255) or _0x8FA6.Theme.Text
-})
-end
-for i, _0x6078 in ipairs(_0x760C.TabPages) do
-_0x6078.Visible = (i == _0x760C.ActiveTab)
-if _0x6078.Visible then
-_0x6078.CanvasPosition = Vector2.zero
-end
-end
-end
-function _0x760C.Mount()
-local _0xB0FD = _0x750F and _0x750F:FindFirstChildOfClass(string.char(80,108,97,121,101,114,71,117,105))
-if not _0xB0FD then return end
-local _0x7150 = _0xB0FD:FindFirstChild(string.char(89,122,120,83,105,110,103,108,101,70,111,118,83,116,114,111,110,103,83,105,108,101,110,116,72,117,98))
-if _0x7150 then
-_0x7150:Destroy()
-end
-local _0x7526 = Instance.new(string.char(83,99,114,101,101,110,71,117,105))
-_0x7526.Name =string.char(89,122,120,83,105,110,103,108,101,70,111,118,83,116,114,111,110,103,83,105,108,101,110,116,72,117,98)_0x7526.ResetOnSpawn = false
-_0x7526.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-_0x7526.Parent = _0xB0FD
-_0x7CDD.Init(_0x7526)
-local _0xB597 = Instance.new(string.char(84,101,120,116,66,117,116,116,111,110))
-_0xB597.Size = UDim2.fromOffset(104, 32)
-_0xB597.Position = UDim2.new(0, 12, 0.5, -16)
-_0xB597.BackgroundColor3 = _0x8FA6.Theme.BgTop
-_0xB597.TextColor3 = _0x8FA6.Theme.Text
-_0xB597.Font = Enum.Font.GothamBold
-_0xB597.TextSize = 11
-_0xB597.Text =string.char(226,156,166,32,121,122,120,32,194,183,32,80,73,78,75)_0xB597.AutoButtonColor = false
-_0xB597.Active = true
-_0xB597.Draggable = true
-_0xB597.Parent = _0x7526
-Instance.new(string.char(85,73,67,111,114,110,101,114), _0xB597).CornerRadius = UDim.new(0, 10)
-local _0xC386 = Instance.new(string.char(85,73,83,116,114,111,107,101), _0xB597)
-_0xC386.Color = _0x8FA6.Theme.Accent
-_0xC386.Thickness = 1.5
-_0x3D82(_0xB597, _0x8FA6.Theme.BgTop, _0x8FA6.Theme.Panel)
-local _0xEF74 = Instance.new(string.char(67,97,110,118,97,115,71,114,111,117,112))
-_0xEF74.Size = UDim2.fromOffset(420, 278)
-_0xEF74.Position = UDim2.new(0.5, -210, 0.5, -139)
-_0xEF74.BackgroundColor3 = _0x8FA6.Theme.Bg
-_0xEF74.BackgroundTransparency = 0
-_0xEF74.GroupTransparency = 1
-_0xEF74.Visible = false
-_0xEF74.Active = true
-_0xEF74.Draggable = true
-_0xEF74.Parent = _0x7526
-Instance.new(string.char(85,73,67,111,114,110,101,114), _0xEF74).CornerRadius = UDim.new(0, 16)
-local _0xDEB7 = Instance.new(string.char(85,73,71,114,97,100,105,101,110,116), _0xEF74)
-_0xDEB7.Color = ColorSequence.new({
-ColorSequenceKeypoint.new(0, _0x8FA6.Theme.BgTop),
-ColorSequenceKeypoint.new(0.55, _0x8FA6.Theme.Bg),
-ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 145, 204))
-})
-_0xDEB7.Rotation = 135
-local _0x0306 = Instance.new(string.char(85,73,83,116,114,111,107,101), _0xEF74)
-_0x0306.Color = _0x8FA6.Theme.Accent
-_0x0306.Thickness = 1.6
-_0x0306.Transparency = 0.08
-_0x760C.Main = _0xEF74
-local _0xF35E = Instance.new(string.char(70,114,97,109,101))
-_0xF35E.Size = UDim2.new(1, -16, 0, 26)
-_0xF35E.Position = UDim2.fromOffset(8, 8)
-_0xF35E.BackgroundColor3 = _0x8FA6.Theme.HeaderBg
-_0xF35E.BackgroundTransparency = 0.15
-_0xF35E.ZIndex = 6
-_0xF35E.Parent = _0xEF74
-Instance.new(string.char(85,73,67,111,114,110,101,114), _0xF35E).CornerRadius = UDim.new(0, 8)
-local _0xF3D8 = Instance.new(string.char(85,73,83,116,114,111,107,101), _0xF35E)
-_0xF3D8.Color = _0x8FA6.Theme.Accent
-_0xF3D8.Thickness = 1
-_0xF3D8.Transparency = 0.3
-local _0xE15F = Instance.new(string.char(84,101,120,116,76,97,98,101,108))
-_0xE15F.Size = UDim2.new(1, -16, 1, 0)
-_0xE15F.Position = UDim2.fromOffset(10, 0)
-_0xE15F.BackgroundTransparency = 1
-_0xE15F.TextXAlignment = Enum.TextXAlignment.Left
-_0xE15F.Font = Enum.Font.GothamBold
-_0xE15F.TextSize = 12
-_0xE15F.TextColor3 = _0x8FA6.Theme.Text
-_0xE15F.Text = _0x8FA6.Brand.Badge
-_0xE15F.ZIndex = 7
-_0xE15F.Parent = _0xF35E
-local _0xDBEA = Instance.new(string.char(70,114,97,109,101))
-_0xDBEA.Size = UDim2.new(1, -16, 0, 25)
-_0xDBEA.Position = UDim2.fromOffset(8, 39)
-_0xDBEA.BackgroundTransparency = 1
-_0xDBEA.ZIndex = 6
-_0xDBEA.Parent = _0xEF74
-local _0x4B63 = Instance.new(string.char(85,73,76,105,115,116,76,97,121,111,117,116))
-_0x4B63.FillDirection = Enum.FillDirection.Horizontal
-_0x4B63.Padding = UDim.new(0, 3)
-_0x4B63.Parent = _0xDBEA
-local _0xCADC = Instance.new(string.char(70,114,97,109,101))
-_0xCADC.Name =string.char(80,105,110,107,80,97,103,101,65,114,101,97)_0xCADC.Size = UDim2.new(1, -16, 1, -96)
-_0xCADC.Position = UDim2.fromOffset(8, 69)
-_0xCADC.BackgroundColor3 = _0x8FA6.Theme.BgTop
-_0xCADC.BackgroundTransparency = 0.25
-_0xCADC.ClipsDescendants = true
-_0xCADC.Parent = _0xEF74
-Instance.new(string.char(85,73,67,111,114,110,101,114), _0xCADC).CornerRadius = UDim.new(0, 12)
-local _0x411F = Instance.new(string.char(85,73,83,116,114,111,107,101), _0xCADC)
-_0x411F.Color = _0x8FA6.Theme.Accent
-_0x411F.Thickness = 1.15
-_0x411F.Transparency = 0.25
-_0x78D4.Mount(_0xCADC)
-_0x760C.TabButtons = {}
-_0x760C.TabPages = {}
-for i, tabName in ipairs(_0x760C.Tabs) do
-local _0xC156 = Instance.new(string.char(84,101,120,116,66,117,116,116,111,110))
-_0xC156.Size = UDim2.new(0, 42, 1, 0)
-_0xC156.BackgroundColor3 = _0x8FA6.Theme.Panel
-_0xC156.TextColor3 = _0x8FA6.Theme.Text
-_0xC156.Font = Enum.Font.GothamBold
-_0xC156.TextSize = 10
-_0xC156.Text = tabName
-_0xC156.AutoButtonColor = false
-_0xC156.ZIndex = 7
-_0xC156.Parent = _0xDBEA
-Instance.new(string.char(85,73,67,111,114,110,101,114), _0xC156).CornerRadius = UDim.new(0, 7)
-local _0xFEFB = Instance.new(string.char(85,73,83,116,114,111,107,101), _0xC156)
-_0xFEFB.Color = _0x8FA6.Theme.Accent
-_0xFEFB.Thickness = 0.9
-_0xFEFB.Transparency = 0.35
-table.insert(_0x760C.TabButtons, _0xC156)
-_0xC156.MouseButton1Click:Connect(function()
-_0x760C.SelectTab(i)
-end)
-local _0x6078 = Instance.new(string.char(83,99,114,111,108,108,105,110,103,70,114,97,109,101))
-_0x6078.Size = UDim2.fromScale(1, 1)
-_0x6078.BackgroundTransparency = 1
-_0x6078.BorderSizePixel = 0
-_0x6078.ScrollBarThickness = 3
-_0x6078.ScrollBarImageColor3 = _0x8FA6.Theme.Accent
-_0x6078.CanvasSize = UDim2.fromOffset(0, 0)
-_0x6078.AutomaticCanvasSize = Enum.AutomaticSize.Y
-_0x6078.Visible = (i == 1)
-_0x6078.ZIndex = 5
-_0x6078.Parent = _0xCADC
-local _0xDCC5 = Instance.new(string.char(85,73,76,105,115,116,76,97,121,111,117,116))
-_0xDCC5.Padding = UDim.new(0, 5)
-_0xDCC5.Parent = _0x6078
-local _0x9FBC = Instance.new(string.char(85,73,80,97,100,100,105,110,103))
-_0x9FBC.PaddingTop = UDim.new(0, 6)
-_0x9FBC.PaddingLeft = UDim.new(0, 6)
-_0x9FBC.PaddingRight = UDim.new(0, 6)
-_0x9FBC.PaddingBottom = UDim.new(0, 6)
-_0x9FBC.Parent = _0x6078
-table.insert(_0x760C.TabPages, _0x6078)
-end_0x39E0(_0x760C.TabPages[1],string.char(65,105,109,98,111,116,32,97,107,116,105,118), function() return _0x8FA6.Aim.Enabled end, function(_0x0846) _0x8C4E.SetEnabled(_0x0846) end)
-_0x39E0(_0x760C.TabPages[1],string.char(78,117,114,32,105,109,32,70,79,86), function() return _0x8FA6.Aim.RequireSmallFovOnly end, function(_0x0846) _0x8FA6.Aim.RequireSmallFovOnly = _0x0846 end)
-_0xCB0D(_0x760C.TabPages[1], function()
-returnstring.char(91,43,93,32,70,79,86,32,103,114,111,101,115,115,101,114,32,40,43,49,53,41,58,32).. tostring(_0x8FA6.Aim.SmallFovRadius) ..string.char(112,120)end, function() _0x6964.Grow(15) end)
-_0xCB0D(_0x760C.TabPages[1], function()
-returnstring.char(91,45,93,32,70,79,86,32,107,108,101,105,110,101,114,32,40,45,49,53,41,58,32).. tostring(_0x8FA6.Aim.SmallFovRadius) ..string.char(112,120)end, function() _0x6964.Shrink(15) end)
-_0x2EFD(_0x760C.TabPages[1],string.char(72,97,114,100,110,101,115,115,32,77,111,100,101), {string.char(83,111,102,116),string.char(77,101,100,105,117,109),string.char(72,97,114,100),string.char(83,110,97,112)}, function() return _0x8FA6.Aim.HardnessPreset end, function(_0x0846) _0xD5FC.ApplyPreset(_0x0846) end)
-_0x2EFD(_0x760C.TabPages[1],string.char(72,97,114,100,110,101,115,115,32,37), { 15, 25, 35, 50, 70, 85, 100 }, function() return _0x8FA6.Aim.HardnessPercent end, function(_0x0846) _0xD5FC.ApplyPercent(_0x0846) end)
-_0x39E0(_0x760C.TabPages[1],string.char(68,97,32,72,111,111,100,32,80,114,101,100,105,99,116,105,111,110), function() return _0x8FA6.Aim.UsePrediction end, function(_0x0846) _0x8FA6.Aim.UsePrediction = _0x0846 end)
-_0x2EFD(_0x760C.TabPages[1],string.char(80,114,101,100,32,70,97,99,116,111,114), { 0.115, 0.135, 0.155, 0.175 }, function() return _0x8FA6.Aim.PredictionScale end, function(_0x0846) _0x8FA6.Aim.PredictionScale = _0x0846 end)
-_0x2EFD(_0x760C.TabPages[1],string.char(65,110,99,104,111,114,32,80,97,114,116), {string.char(72,101,97,100),string.char(72,117,109,97,110,111,105,100,82,111,111,116,80,97,114,116),string.char(85,112,112,101,114,84,111,114,115,111)}, function() return _0x8FA6.Aim.AnchorPart end, function(_0x0846) _0x8FA6.Aim.AnchorPart = _0x0846 end)
-_0x39E0(_0x760C.TabPages[1],string.char(87,97,108,108,32,67,104,101,99,107), function() return _0x8FA6.Aim.RequireWallCheck end, function(_0x0846) _0x8FA6.Aim.RequireWallCheck = _0x0846 end)
-_0x39E0(_0x760C.TabPages[1],string.char(68,101,97,100,32,67,104,101,99,107), function() return _0x8FA6.Aim.RequireDeadCheck end, function(_0x0846) _0x8FA6.Aim.RequireDeadCheck = _0x0846 end)_0x39E0(_0x760C.TabPages[2],string.char(70,79,86,32,75,114,101,105,115,32,97,110,122,101,105,103,101,110), function() return _0x8FA6.ESP.ShowSmallFovCircle end, function(_0x0846) _0x8FA6.ESP.ShowSmallFovCircle = _0x0846 end)
-_0xCB0D(_0x760C.TabPages[2], function()
-returnstring.char(91,43,93,32,70,79,86,32,75,114,101,105,115,32,103,114,111,101,115,115,101,114,32,40).. tostring(_0x8FA6.Aim.SmallFovRadius) ..string.char(112,120,41)end, function() _0x6964.Grow(15) end)
-_0xCB0D(_0x760C.TabPages[2], function()
-returnstring.char(91,45,93,32,70,79,86,32,75,114,101,105,115,32,107,108,101,105,110,101,114,32,40).. tostring(_0x8FA6.Aim.SmallFovRadius) ..string.char(112,120,41)end, function() _0x6964.Shrink(15) end)
-_0x2EFD(_0x760C.TabPages[2],string.char(70,79,86,32,71,114,111,101,115,115,101), { 65, 95, 125, 160, 195 }, function() return _0x8FA6.Aim.SmallFovRadius end, function(_0x0846) _0x6964.SetRadius(_0x0846) end)_0x39E0(_0x760C.TabPages[3],string.char(77,97,103,105,99,32,66,117,108,108,101,116,32,47,32,83,105,108,101,110,116,32,97,107,116,105,118), function() return _0x8FA6.SilentAim.Enabled end, function(_0x0846)
-_0x8FA6.SilentAim.Enabled = _0x0846
-if _0x0846 then
-_0xC1FB.InstallSafeHooks()
-_0xC1FB.RefreshSilentTarget()
-elseif not _0x8FA6.Rage.Enabled then
-_0xC1FB.CachedSilentTarget = nil
-end
-end)
-_0xCB0D(_0x760C.TabPages[3], function()
-returnstring.char(91,33,93,32,83,116,97,114,107,101,115,32,77,97,103,105,99,32,80,114,101,115,101,116,32,108,97,100,101,110,32,40,49,48,48,37,32,72,105,116,41)end, function()
-_0x6AF2.ApplyStrong()
-_0x8FA6.SilentAim.Enabled = true
-_0xC1FB.InstallSafeHooks()
-_0xC1FB.RefreshSilentTarget()
-end, true)
-_0x39E0(_0x760C.TabPages[3],string.char(70,79,86,32,66,101,103,114,101,110,122,117,110,103,32,40,77,97,103,105,99,41), function() return _0x8FA6.SilentAim.RequireDetectionFov end, function(_0x0846) _0x8FA6.SilentAim.RequireDetectionFov = _0x0846 end)
-_0x39E0(_0x760C.TabPages[3],string.char(83,105,108,101,110,116,32,70,79,86,32,75,114,101,105,115,32,122,101,105,103,101,110), function() return _0x8FA6.SilentAim.ShowDetectionFov end, function(_0x0846) _0x8FA6.SilentAim.ShowDetectionFov = _0x0846 end)
-_0xCB0D(_0x760C.TabPages[3], function()
-returnstring.char(91,43,93,32,83,105,108,101,110,116,32,70,79,86,32,103,114,111,101,115,115,101,114,32,40).. tostring(_0x8FA6.SilentAim.FovRadius) ..string.char(112,120,41)end, function() _0x4D65.Grow(20) end)
-_0xCB0D(_0x760C.TabPages[3], function()
-returnstring.char(91,45,93,32,83,105,108,101,110,116,32,70,79,86,32,107,108,101,105,110,101,114,32,40).. tostring(_0x8FA6.SilentAim.FovRadius) ..string.char(112,120,41)end, function() _0x4D65.Shrink(20) end)
-_0x2EFD(_0x760C.TabPages[3],string.char(83,105,108,101,110,116,32,70,79,86,32,80,120), { 95, 135, 175, 210 }, function() return _0x8FA6.SilentAim.FovRadius end, function(_0x0846) _0x4D65.SetRadius(_0x0846) end)
-_0x2EFD(_0x760C.TabPages[3],string.char(72,105,116,32,80,97,114,116), {string.char(72,101,97,100),string.char(72,117,109,97,110,111,105,100,82,111,111,116,80,97,114,116),string.char(85,112,112,101,114,84,111,114,115,111)}, function() return _0x8FA6.SilentAim.HitPart end, function(_0x0846) _0x8FA6.SilentAim.HitPart = _0x0846 end)
-_0x2EFD(_0x760C.TabPages[3],string.char(82,101,109,111,116,101,32,77,111,100,101), {string.char(80,111,115,105,116,105,111,110),string.char(76,111,111,107,65,116,67,70,114,97,109,101),string.char(68,105,114,101,99,116,105,111,110,85,110,105,116)}, function() return _0x8FA6.SilentAim.RemoteMode end, function(_0x0846) _0x8FA6.SilentAim.RemoteMode = _0x0846 end)
-_0x39E0(_0x760C.TabPages[3],string.char(83,105,108,101,110,116,32,80,114,101,100,105,99,116,105,111,110), function() return _0x8FA6.SilentAim.UsePrediction end, function(_0x0846) _0x8FA6.SilentAim.UsePrediction = _0x0846 end)
-_0x2EFD(_0x760C.TabPages[3],string.char(83,105,108,101,110,116,32,80,114,101,100), { 0.115, 0.135, 0.155, 0.175 }, function() return _0x8FA6.SilentAim.PredictionFactor end, function(_0x0846) _0x8FA6.SilentAim.PredictionFactor = _0x0846 end)_0xCB0D(_0x760C.TabPages[4], function()
-_0x4AF0.GetSelectedPlayer()
-returnstring.char(91,62,93,32,83,101,114,118,101,114,45,90,105,101,108,32,119,97,101,104,108,101,110,58,32).. tostring(_0x8FA6.Rage.SelectedName)
-end, function()
-_0x4AF0.CycleTarget()
-end, true)
-_0x39E0(_0x760C.TabPages[4],string.char(82,97,103,101,32,75,105,108,108,105,110,103,32,97,107,116,105,118,32,40,50,48,32,82,97,100,105,117,115,32,85,108,116,114,97,45,83,112,105,110,41), function() return _0x8FA6.Rage.Enabled end, function(_0x0846)
-_0x8FA6.Rage.Enabled = (_0x0846 == true) and (not _0x8FA6.PanicDisabled)
-if _0x8FA6.Rage.Enabled then
-_0x4AF0.GetSelectedPlayer()
-_0xC1FB.InstallSafeHooks()
-else
-_0xC1FB.SetForcedRageTarget(nil)
-end
-end)
-_0x39E0(_0x760C.TabPages[4],string.char(65,108,108,101,32,83,99,104,117,101,115,115,101,32,97,117,102,32,84,97,114,103,101,116,32,111,104,110,101,32,90,105,101,108,101,110), function() return _0x8FA6.Rage.HitRageTargetWithoutAim end, function(_0x0846)
-_0x8FA6.Rage.HitRageTargetWithoutAim = _0x0846
-if _0x0846 then
-_0xC1FB.InstallSafeHooks()
-end
-end)
-_0x39E0(_0x760C.TabPages[4],string.char(84,111,111,108,32,65,117,116,111,45,85,115,101,32,98,101,105,109,32,84,111,114,110,97,100,111), function() return _0x8FA6.Rage.AutoKill end, function(_0x0846)
-_0x8FA6.Rage.AutoKill = _0x0846
-end)
-_0x2EFD(_0x760C.TabPages[4],string.char(84,111,114,110,97,100,111,32,82,97,100,105,117,115), { 20, 40, 10, 35 }, function() return _0x8FA6.Rage.OrbitRadius end, function(_0x0846)
-_0x8FA6.Rage.OrbitRadius = _0x0846
-end)
-_0x2EFD(_0x760C.TabPages[4],string.char(85,108,116,114,97,32,83,112,105,110,32,83,112,101,101,100), { 65, 95, 120, 40 }, function() return _0x8FA6.Rage.SpinSpeed end, function(_0x0846)
-_0x8FA6.Rage.SpinSpeed = _0x0846
-end)
-_0x2EFD(_0x760C.TabPages[4],string.char(72,111,101,104,101,110,45,79,102,102,115,101,116), { 2, 0, 5, -2 }, function() return _0x8FA6.Rage.HeightOffset end, function(_0x0846)
-_0x8FA6.Rage.HeightOffset = _0x0846
-end)
-_0x39E0(_0x760C.TabPages[4],string.char(65,117,102,32,90,105,101,108,32,98,108,105,99,107,101,110), function() return _0x8FA6.Rage.FaceTarget end, function(_0x0846)
-_0x8FA6.Rage.FaceTarget = _0x0846
-end)_0xCB0D(_0x760C.TabPages[5], function()
-if _0x516B.ListeningTarget ==string.char(65,105,109)then
-returnstring.char(68,114,117,101,99,107,101,32,106,101,116,122,116,32,67,111,110,116,114,111,108,108,101,114,45,66,117,116,116,111,110,32,102,117,101,114,32,65,105,109,46,46,46)end
-returnstring.char(83,101,108,101,99,116,32,65,105,109,32,66,117,116,116,111,110,58,32).. _0x8FA6.Input.SelectedAimButton.Name
-end, function() _0x516B.StartListening(string.char(65,105,109)) end)
-_0xCB0D(_0x760C.TabPages[5], function()
-if _0x516B.ListeningTarget ==string.char(77,101,110,117)then
-returnstring.char(68,114,117,101,99,107,101,32,106,101,116,122,116,32,67,111,110,116,114,111,108,108,101,114,45,66,117,116,116,111,110,32,102,117,101,114,32,77,101,110,117,46,46,46)end
-returnstring.char(83,101,108,101,99,116,32,77,101,110,117,32,66,117,116,116,111,110,58,32).. _0x8FA6.Input.SelectedMenuButton.Name
-end, function() _0x516B.StartListening(string.char(77,101,110,117)) end)
-_0x39E0(_0x760C.TabPages[5],string.char(67,111,110,116,114,111,108,108,101,114,32,72,111,116,107,101,121,115,32,97,107,116,105,118), function() return _0x8FA6.AllowControllerHotkeys end, function(_0x0846) _0x8FA6.AllowControllerHotkeys = _0x0846 end)
-_0x2EFD(_0x760C.TabPages[5],string.char(83,116,105,99,107,32,68,101,97,100,122,111,110,101), { 0.05, 0.12, 0.18, 0.25 }, function() return _0x8FA6.Input.RadialDeadzone end, function(_0x0846) _0x8FA6.Input.RadialDeadzone = _0x0846 end)_0x39E0(_0x760C.TabPages[6],string.char(70,114,101,101,99,97,109,32,97,107,116,105,118), function() return _0x8FA6.Freecam.Enabled end, function(_0x0846) _0x80B9.SetEnabled(_0x0846) end)
-_0x2EFD(_0x760C.TabPages[6],string.char(77,111,118,101,32,83,112,101,101,100), { 25, 40, 70, 110 }, function() return _0x8FA6.Freecam.MoveSpeed end, function(_0x0846) _0x8FA6.Freecam.MoveSpeed = _0x0846 end)
-_0x2EFD(_0x760C.TabPages[6],string.char(76,111,111,107,32,83,101,110,115), { 0.15, 0.25, 0.40, 0.60 }, function() return _0x8FA6.Freecam.LookSensitivity end, function(_0x0846) _0x8FA6.Freecam.LookSensitivity = _0x0846 end)_0x39E0(_0x760C.TabPages[7],string.char(65,117,116,111,45,86,97,117,108,116), function() return _0x8FA6.Movement.AutoVault end, function(_0x0846) _0x8FA6.Movement.AutoVault = _0x0846 end)
-_0x39E0(_0x760C.TabPages[7],string.char(76,97,110,100,105,110,103,32,68,97,109,112,105,110,103), function() return _0x8FA6.Movement.LandingDamping end, function(_0x0846) _0x8FA6.Movement.LandingDamping = _0x0846 end)
-_0x39E0(_0x760C.TabPages[7],string.char(80,111,116,97,116,111,32,71,114,97,102,105,107), function() return _0x8FA6.Potato.Enabled end, function(_0x0846) _0x2A58.Apply(_0x0846) end)
-_0x39E0(_0x760C.TabPages[7],string.char(83,99,104,97,116,116,101,110,32,97,117,115), function() return _0x8FA6.Potato.DisableShadows end, function(_0x0846) _0x8FA6.Potato.DisableShadows = _0x0846; _0x2A58.Apply(_0x8FA6.Potato.Enabled) end)_0x39E0(_0x760C.TabPages[8],string.char(80,105,110,107,101,32,83,99,104,110,101,101,115,116,101,114,110,101), function() return _0x8FA6.Snow.Enabled end, function(_0x0846) _0x8FA6.Snow.Enabled = _0x0846 end)
-_0x39E0(_0x760C.TabPages[8],string.char(84,101,97,109,32,67,104,101,99,107), function() return _0x8FA6.Aim.TeamCheck end, function(_0x0846)
-_0x8FA6.Aim.TeamCheck = _0x0846
-_0x8FA6.SilentAim.TeamCheck = _0x0846
-_0x8FA6.Triggerbot.TeamCheck = _0x0846
-end)
-_0x2EFD(_0x760C.TabPages[8],string.char(77,97,120,32,68,105,115,116,32,83,116,117,100,115), { 200, 350, 500 }, function() return _0x8FA6.Aim.MaxDistanceStuds end, function(_0x0846) _0x8FA6.Aim.MaxDistanceStuds = _0x0846 end)
-_0x39E0(_0x760C.TabPages[8],string.char(80,97,110,105,99,32,75,105,108,108,115,119,105,116,99,104), function() return _0x8FA6.PanicDisabled end, function(_0x0846)
-_0x8FA6.PanicDisabled = _0x0846
-if _0x0846 then
-_0x8FA6.Misc.AutoStompEnabled = false
-_0x8FA6.Rage.Enabled = false
-_0xC1FB.SetForcedRageTarget(nil)
-_0x8C4E.SetEnabled(false)
-_0x80B9.SetEnabled(false)
-_0xC1FB.CachedSilentTarget = nil
-_0xE5FD.CurrentTarget = nil
-_0xE5FD.LockedUntil = 0
-end
-end)_0x39E0(_0x760C.TabPages[9],string.char(65,117,116,111,45,83,116,111,109,112,32,40,49,48,32,83,116,117,100,115,32,82,97,100,105,117,115,41), function() return _0x8FA6.Misc.AutoStompEnabled end, function(_0x0846)
-_0x8FA6.Misc.AutoStompEnabled = (_0x0846 == true) and (not _0x8FA6.PanicDisabled)
-if _0x8FA6.Misc.AutoStompEnabled then
-_0xC829.LastRemoteScan = 0
-_0xC829.FindStompRemotes()
-end
-end)
-_0xCB0D(_0x760C.TabPages[9], function()
-returnstring.char(91,62,93,32,65,100,111,110,105,115,32,83,111,117,114,99,101,32,115,116,97,114,116,101,110,32,40).. _0x8FA6.Misc.AdonisLastStatus ..string.char(41)end, function()
-_0xC829.RunAdonisScript()
-end)
-local _0x2337 = Instance.new(string.char(84,101,120,116,76,97,98,101,108))
-_0x2337.Size = UDim2.new(1, -16, 0, 20)
-_0x2337.Position = UDim2.new(0, 8, 1, -24)
-_0x2337.BackgroundTransparency = 1
-_0x2337.TextXAlignment = Enum.TextXAlignment.Left
-_0x2337.Font = Enum.Font.Code
-_0x2337.TextSize = 10
-_0x2337.TextColor3 = _0x8FA6.Theme.Muted
-_0x2337.Text =string.char(65,76,76,69,83,32,65,85,83,32,194,183,32,83,116,111,109,112,49,48,109,58,79,70,70,32,194,183,32,82,97,103,101,50,48,112,120,32,194,183,32,85,108,116,114,97,83,112,105,110,54,53)_0x2337.ZIndex = 6
-_0x2337.Parent = _0xEF74
-_0x760C.StatusLabel = _0x2337
-local _0x9D8B = Instance.new(string.char(67,97,110,118,97,115,71,114,111,117,112))
-_0x9D8B.Size = UDim2.fromOffset(298, 138)
-_0x9D8B.Position = UDim2.new(0.5, -149, 0.5, -69)
-_0x9D8B.BackgroundColor3 = _0x8FA6.Theme.BgTop
-_0x9D8B.GroupTransparency = 0
-_0x9D8B.Visible = true
-_0x9D8B.ZIndex = 30
-_0x9D8B.Parent = _0x7526
-Instance.new(string.char(85,73,67,111,114,110,101,114), _0x9D8B).CornerRadius = UDim.new(0, 14)
-local _0x5154 = Instance.new(string.char(85,73,83,116,114,111,107,101), _0x9D8B)
-_0x5154.Color = _0x8FA6.Theme.Accent
-_0x5154.Thickness = 1.6
-_0x760C.Popup = _0x9D8B
-local _0x0E0E = Instance.new(string.char(84,101,120,116,76,97,98,101,108))
-_0x0E0E.Size = UDim2.new(1, -16, 0, 20)
-_0x0E0E.Position = UDim2.fromOffset(8, 7)
-_0x0E0E.BackgroundTransparency = 1
-_0x0E0E.Font = Enum.Font.GothamBold
-_0x0E0E.TextSize = 12
-_0x0E0E.TextColor3 = _0x8FA6.Theme.Text
-_0x0E0E.Text = _0x8FA6.Brand.Badge
-_0x0E0E.Parent = _0x9D8B
-local _0x224E = Instance.new(string.char(84,101,120,116,76,97,98,101,108))
-_0x224E.Size = UDim2.new(1, -16, 0, 54)
-_0x224E.Position = UDim2.fromOffset(8, 29)
-_0x224E.BackgroundTransparency = 1
-_0x224E.TextWrapped = true
-_0x224E.Font = Enum.Font.GothamBold
-_0x224E.TextSize = 11
-_0x224E.TextColor3 = _0x8FA6.Theme.AccentSoft
-_0x224E.Text = _0x8FA6.Brand.Notice
-_0x224E.Parent = _0x9D8B
-local _0x1BE5 = Instance.new(string.char(84,101,120,116,66,117,116,116,111,110))
-_0x1BE5.Size = UDim2.fromOffset(128, 28)
-_0x1BE5.Position = UDim2.new(0.5, -64, 1, -36)
-_0x1BE5.BackgroundColor3 = _0x8FA6.Theme.Accent
-_0x1BE5.TextColor3 = Color3.fromRGB(255, 255, 255)
-_0x1BE5.Font = Enum.Font.GothamBold
-_0x1BE5.TextSize = 11
-_0x1BE5.Text =string.char(65,99,99,101,112,116,32,47,32,67,111,110,116,105,110,117,101)_0x1BE5.AutoButtonColor = false
-_0x1BE5.Parent = _0x9D8B
-Instance.new(string.char(85,73,67,111,114,110,101,114), _0x1BE5).CornerRadius = UDim.new(0, 8)
-_0x3D82(_0x1BE5, _0x8FA6.Theme.Accent, _0x8FA6.Theme.AccentHover)
-_0x1BE5.MouseButton1Click:Connect(function()
-_0x760C.Accepted = true
-_0x9D8B.Visible = false
-_0x760C.SelectTab(_0x760C.ActiveTab)
-_0x760C.SetOpen(true)
-end)
-_0xB597.MouseButton1Click:Connect(function()
-_0x760C.SetOpen(not _0x760C.Open)
-end)
-end_0x516B.On(string.char(84,111,103,103,108,101,77,101,110,117), function()
-_0x760C.SetOpen(not _0x760C.Open)
-end)
-_0x516B.On(string.char(80,114,101,118,84,97,98), function()
-_0x760C.SelectTab(_0x760C.ActiveTab - 1)
-end)
-_0x516B.On(string.char(78,101,120,116,84,97,98), function()
-_0x760C.SelectTab(_0x760C.ActiveTab + 1)
-end)
-_0x516B.On(string.char(84,111,103,103,108,101,65,105,109), function()
-_0x8C4E.SetEnabled(not _0x8FA6.Aim.Enabled)
-end)
-_0x516B.On(string.char(84,111,103,103,108,101,70,114,101,101,99,97,109), function()
-_0x80B9.SetEnabled(not _0x80B9.Active)
-_0x7B28.NotifySync()
-end)
-_0x516B.On(string.char(80,97,110,105,99,75,105,108,108,115,119,105,116,99,104), function()
-_0x8FA6.PanicDisabled = not _0x8FA6.PanicDisabled
-if _0x8FA6.PanicDisabled then
-_0x8FA6.Misc.AutoStompEnabled = false
-_0x8FA6.Rage.Enabled = false
-_0xC1FB.SetForcedRageTarget(nil)
-_0x8C4E.SetEnabled(false)
-_0x80B9.SetEnabled(false)
-_0xC1FB.CachedSilentTarget = nil
-_0xE5FD.CurrentTarget = nil
-_0xE5FD.LockedUntil = 0
-end
-_0x7B28.NotifySync()
-_0x7CDD.Update()
-end)
-_0xD5FC.ApplyPreset(_0x8FA6.Aim.HardnessPreset)
-_0x6964.SetRadius(_0x8FA6.Aim.SmallFovRadius)
-_0x4D65.SetRadius(_0x8FA6.SilentAim.FovRadius)
-_0x760C.Mount()
-_0x7CDD.Update()
-local _0x6C83 = _0x10CA.RenderStepped:Connect(function(dt)
-local _0x066C = math.clamp(dt or (1 / 60), 1 / 240, 0.1)
-pcall(function() _0x516B.Update(_0x066C) end)
-pcall(function() _0x7CDD.Update() end)
-pcall(function()
-_0x78D4.Step(_0x066C, _0x760C.Open and (_0x760C.Main and _0x760C.Main.Visible))
-end)
-local _0xC1BC = nil
-local _0x02E4, _0xF959 = pcall(function()
-return _0xE5FD.Step()
-end)
-if _0x02E4 then
-_0xC1BC = _0xF959
-end
-pcall(function() _0x4AF0.Step(_0x066C) end)
-pcall(function() _0xC829.StepAutoStomp() end)
-pcall(function()
-if _0x8FA6.SilentAim.Enabled or (_0x8FA6.Rage.Enabled and _0x8FA6.Rage.HitRageTargetWithoutAim) then
-_0xC1FB.RefreshSilentTarget()
-end
-end)
-pcall(function() _0xC1FB.Step(_0x066C, _0xC1BC) end)
-pcall(function() _0x80B9.Step(_0x066C) end)
-pcall(function() _0xC0F8.Step() end)
-if _0x760C.StatusLabel and _0x760C.Open then
-local _0x64F5 = math.floor(1 / math.max(_0x066C, 1 / 240))
-_0x760C.StatusLabel.Text = string.format(string.char(70,80,83,58,37,100,32,124,32,83,116,111,109,112,49,48,109,58,37,115,32,124,32,82,97,103,101,58,37,115,32,124,32,84,97,114,103,101,116,58,37,115),
-_0x64F5,
-_0x8FA6.Misc.AutoStompEnabled andstring.char(79,78)orstring.char(79,70,70),
-_0x8FA6.Rage.Enabled andstring.char(79,78)orstring.char(79,70,70),
-tostring(_0x8FA6.Rage.SelectedName)
-)
-end
-end)
-if type(getgenv) ==string.char(102,117,110,99,116,105,111,110)then
-getgenv().YzxHubCleanup = function()
-if _0x6C83 then
-_0x6C83:Disconnect()
-end
-if _0x7CDD.SingleDrawing then
-pcall(function()
-_0x7CDD.SingleDrawing:Remove()
-end)
-end
-local _0xB0FD = _0x750F and _0x750F:FindFirstChildOfClass(string.char(80,108,97,121,101,114,71,117,105))
-local _0xE3A6 = _0xB0FD and _0xB0FD:FindFirstChild(string.char(89,122,120,83,105,110,103,108,101,70,111,118,83,116,114,111,110,103,83,105,108,101,110,116,72,117,98))
-if _0xE3A6 then
-_0xE3A6:Destroy()
-end
-end
+
+if type(getgenv) == "function" then
+	getgenv().YzxHubCleanup = function()
+		if renderConn then
+			renderConn:Disconnect()
+		end
+		if FovVisual.SingleDrawing then
+			pcall(function()
+				FovVisual.SingleDrawing:Remove()
+			end)
+		end
+		local pg = LocalPlayer and LocalPlayer:FindFirstChildOfClass("PlayerGui")
+		local g = pg and pg:FindFirstChild("YzxSingleFovStrongSilentHub")
+		if g then
+			g:Destroy()
+		end
+	end
 end

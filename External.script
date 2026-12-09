@@ -1,0 +1,2551 @@
+-- yzx Hub (FREE · made by yzx)
+-- Sehr helles Pink-Theme + pinke Schneesterne + gefixter Auto-Stomp (10 Studs Radius) im Misc-Tab
+-- Fix: Zuverlaessiger Auto-Stomp | Kein Druecken auf Knöpfe/Sachen | Nur EIN FOV-Kreis | Alles startet AUS (false)
+
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local Lighting = game:GetService("Lighting")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local LocalPlayer = Players.LocalPlayer
+
+-- Alte Instanzen vor Neu-Start sauber entfernen
+do
+	local pg = LocalPlayer and LocalPlayer:FindFirstChildOfClass("PlayerGui")
+	if pg then
+		for _, name in ipairs({ "YzxSingleFovStrongSilentHub", "YzxAutoStomp10Only", "ModernSilentAimUI", "ModernAimUI" }) do
+			local old = pg:FindFirstChild(name)
+			if old then
+				old:Destroy()
+			end
+		end
+	end
+	if type(getgenv) == "function" then
+		if type(getgenv().YzxHubCleanup) == "function" then
+			pcall(getgenv().YzxHubCleanup)
+		end
+		if type(getgenv().YzxStompOnlyCleanup) == "function" then
+			pcall(getgenv().YzxStompOnlyCleanup)
+		end
+	end
+end
+
+-- ============================================================================
+-- 1. KONFIGURATION (ALLES STARTET AUS / FALSE)
+-- ============================================================================
+local Config = {
+	Brand = {
+		Name = "yzx Hub",
+		Badge = "FREE · made by yzx",
+		Notice = "FREE · made by yzx — Alles startet AUS. Gefixter Auto-Stomp (10 Studs) im Misc-Tab."
+	},
+	PanicDisabled = false,
+	AllowControllerHotkeys = false,
+
+	Watchdog = {
+		MaxLockSeconds = 0.45,
+		StaleTargetSeconds = 0.25,
+		CacheSweepInterval = 15.0,
+		MaxCacheAgeSeconds = 30.0
+	},
+
+	-- Sehr helles Pink-Theme
+	Theme = {
+		Bg = Color3.fromRGB(255, 166, 215),
+		BgTop = Color3.fromRGB(255, 204, 232),
+		HeaderBg = Color3.fromRGB(255, 134, 196),
+		Panel = Color3.fromRGB(255, 146, 204),
+		PanelHover = Color3.fromRGB(255, 122, 189),
+		PanelAlt = Color3.fromRGB(255, 130, 194),
+		Accent = Color3.fromRGB(232, 30, 134),
+		AccentHover = Color3.fromRGB(246, 54, 150),
+		AccentSoft = Color3.fromRGB(92, 16, 58),
+		SnowPink = Color3.fromRGB(255, 240, 249),
+		SnowBright = Color3.fromRGB(255, 76, 168),
+		Text = Color3.fromRGB(58, 10, 38),
+		Muted = Color3.fromRGB(115, 24, 74),
+		OffBg = Color3.fromRGB(255, 196, 227),
+		OnBg = Color3.fromRGB(232, 30, 134),
+		FovColor = Color3.fromRGB(232, 30, 134)
+	},
+
+	Snow = {
+		Enabled = true,
+		StarCount = 24,
+		MinSpeed = 16,
+		MaxSpeed = 40,
+		MinSize = 12,
+		MaxSize = 21
+	},
+
+	Rage = {
+		Enabled = false,
+		SelectedUserId = nil,
+		SelectedName = "Kein Ziel",
+		OrbitRadius = 20,
+		SpinSpeed = 65,
+		HeightOffset = 2,
+		AutoKill = false,
+		KillInterval = 0.08,
+		FaceTarget = true,
+		HitRageTargetWithoutAim = true
+	},
+
+	Aim = {
+		Enabled = false,
+		RequireSmallFovOnly = true,
+		AutoShowSmallFov = false,
+		SmallFovRadius = 110,
+		SmallFovStep = 15,
+		HardnessPreset = "Medium",
+		HardnessPercent = 35,
+		Smoothness = 0.35,
+		UsePrediction = true,
+		PredictionScale = 0.135,
+		DeadzonePx = 2,
+		MaxDistanceStuds = 450,
+		TargetMode = "ClosestScreen",
+		AnchorPart = "Head",
+		RequireWallCheck = false,
+		RequireDeadCheck = true,
+		RequireFovCheck = true,
+		StickyLock = false,
+		LockDuration = 0.40,
+		SwitchThreshold = 0.16,
+		TeamCheck = false,
+		RequireHoldKey = false,
+		HoldGamepadButton = Enum.KeyCode.ButtonL2
+	},
+
+	SilentAim = {
+		Enabled = false,
+		StrongMode = true,
+		RequireDetectionFov = false,
+		ShowDetectionFov = false,
+		FovRadius = 175,
+		FovStep = 20,
+		HitPart = "Head",
+		UsePrediction = true,
+		PredictionFactor = 0.135,
+		GravityDrop = 0.0,
+		HitChance = 100,
+		RequireWallCheck = false,
+		RequireDeadCheck = true,
+		TeamCheck = false,
+		HookMouse = true,
+		HookNamecall = true,
+		RemoteMode = "Position"
+	},
+
+	Triggerbot = {
+		Enabled = false,
+		RequireWallCheck = false,
+		RequireDeadCheck = true,
+		RequireFovCheck = true,
+		DelaySec = 0.03,
+		CooldownSec = 0.08,
+		MaxFovPx = 40,
+		TeamCheck = false
+	},
+
+	ESP = {
+		Enabled = false,
+		ShowSmallFovCircle = false,
+		FovColor = Color3.fromRGB(232, 30, 134),
+		FovThickness = 2.0,
+		FovNumSides = 64
+	},
+
+	Freecam = {
+		Enabled = false,
+		MoveSpeed = 40,
+		LookSensitivity = 0.25,
+		Acceleration = 0.15,
+		Deceleration = 0.18,
+		ClearTargetOnExit = false
+	},
+
+	Movement = {
+		AutoVault = false,
+		VaultCheckDistance = 3.2,
+		VaultStepHeight = 3.5,
+		LandingDamping = false,
+		LandingDampingFactor = 0.35
+	},
+
+	Input = {
+		RadialDeadzone = 0.12,
+		CurveType = "Exponential",
+		CurveExponent = 1.65,
+		MaxTurnRateDegPerSec = 850,
+		PauseOnManualInput = false,
+		ManualInputThreshold = 0.25,
+		AntiJitterAlpha = 0.35,
+		SelectedAimButton = Enum.KeyCode.Unknown,
+		SelectedMenuButton = Enum.KeyCode.Unknown,
+		ControllerBindings = {
+			ToggleMenu = Enum.KeyCode.Unknown,
+			PrevTab = Enum.KeyCode.Unknown,
+			NextTab = Enum.KeyCode.Unknown,
+			ToggleAim = Enum.KeyCode.Unknown,
+			ToggleFreecam = Enum.KeyCode.Unknown,
+			PanicKillswitch = Enum.KeyCode.Unknown
+		}
+	},
+
+	Potato = {
+		Enabled = false,
+		DisableShadows = false,
+		DisableEffects = false,
+		DisableParticles = false,
+		FlattenWater = false
+	},
+
+	Misc = {
+		AutoStompEnabled = false,
+		AutoStompRadius = 10,
+		AutoStompCooldown = 0.14,
+		AdonisExecuted = false,
+		AdonisLastStatus = "Bereit (nicht gestartet)",
+		AdonisUrl = "https://raw.githubusercontent.com/Pixeluted/adoniscries/main/Source.lua"
+	}
+}
+
+local function playTween(obj, info, props)
+	local ok, tw = pcall(function()
+		return TweenService:Create(obj, info, props)
+	end)
+	if ok and tw then
+		tw:Play()
+		return tw
+	end
+end
+
+local TWEEN_FAST = TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+local TWEEN_SMOOTH = TweenInfo.new(0.25, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+
+-- ============================================================================
+-- 2. KONTEXT, SILENT-FOV, STARKES PRESET & UI-SYNCHRONISATION
+-- ============================================================================
+local ContextGuard = {
+	Camera = workspace.CurrentCamera,
+	LastSweep = 0,
+	SyncCallbacks = {}
+}
+
+function ContextGuard.GetCamera()
+	local cam = workspace.CurrentCamera
+	if cam and cam ~= ContextGuard.Camera then
+		ContextGuard.Camera = cam
+	end
+	return ContextGuard.Camera
+end
+
+function ContextGuard.GetLocalCharacter()
+	local plr = Players.LocalPlayer
+	if not plr then return nil, nil, nil end
+	local char = plr.Character
+	if not char or not char.Parent then return nil, nil, nil end
+	local hum = char:FindFirstChildOfClass("Humanoid")
+	local root = char:FindFirstChild("HumanoidRootPart")
+	if not hum or hum.Health <= 0 or not root or not root:IsA("BasePart") then
+		return char, hum, nil
+	end
+	return char, hum, root
+end
+
+function ContextGuard.RegisterSync(fn)
+	table.insert(ContextGuard.SyncCallbacks, fn)
+end
+
+function ContextGuard.NotifySync()
+	for _, fn in ipairs(ContextGuard.SyncCallbacks) do
+		pcall(fn)
+	end
+end
+
+local SmallFovController = {}
+
+function SmallFovController.GetEffectiveRadius()
+	return math.clamp(tonumber(Config.Aim.SmallFovRadius) or 110, 20, 260)
+end
+
+function SmallFovController.SetRadius(newRadius)
+	Config.Aim.SmallFovRadius = math.clamp(math.floor(tonumber(newRadius) or 110), 20, 260)
+	ContextGuard.NotifySync()
+end
+
+function SmallFovController.Grow(step)
+	SmallFovController.SetRadius(Config.Aim.SmallFovRadius + (step or Config.Aim.SmallFovStep))
+end
+
+function SmallFovController.Shrink(step)
+	SmallFovController.SetRadius(Config.Aim.SmallFovRadius - (step or Config.Aim.SmallFovStep))
+end
+
+local SilentFovController = {}
+
+function SilentFovController.GetRadius()
+	return math.clamp(tonumber(Config.SilentAim.FovRadius) or 175, 25, 260)
+end
+
+function SilentFovController.SetRadius(newRadius)
+	Config.SilentAim.FovRadius = math.clamp(math.floor(tonumber(newRadius) or 175), 25, 260)
+	ContextGuard.NotifySync()
+end
+
+function SilentFovController.Grow(step)
+	SilentFovController.SetRadius(Config.SilentAim.FovRadius + (step or Config.SilentAim.FovStep))
+end
+
+function SilentFovController.Shrink(step)
+	SilentFovController.SetRadius(Config.SilentAim.FovRadius - (step or Config.SilentAim.FovStep))
+end
+
+local SilentPresetController = {}
+
+function SilentPresetController.ApplyStrong()
+	Config.SilentAim.StrongMode = true
+	Config.SilentAim.RequireDetectionFov = false
+	Config.SilentAim.FovRadius = 175
+	Config.SilentAim.HitChance = 100
+	Config.SilentAim.RequireWallCheck = false
+	Config.SilentAim.RequireDeadCheck = true
+	Config.SilentAim.UsePrediction = true
+	Config.SilentAim.PredictionFactor = 0.135
+	Config.SilentAim.HookMouse = true
+	Config.SilentAim.HookNamecall = true
+	Config.Aim.MaxDistanceStuds = 500
+	ContextGuard.NotifySync()
+end
+
+local HardnessController = {}
+
+function HardnessController.ApplyPercent(pct)
+	local clamped = math.clamp(tonumber(pct) or 35, 5, 100)
+	Config.Aim.HardnessPercent = clamped
+	Config.Aim.Smoothness = math.clamp(clamped / 100, 0.05, 1.0)
+	if clamped <= 20 then
+		Config.Aim.HardnessPreset = "Soft"
+	elseif clamped <= 45 then
+		Config.Aim.HardnessPreset = "Medium"
+	elseif clamped <= 75 then
+		Config.Aim.HardnessPreset = "Hard"
+	else
+		Config.Aim.HardnessPreset = "Snap"
+	end
+	ContextGuard.NotifySync()
+end
+
+function HardnessController.ApplyPreset(presetName)
+	local presets = {
+		Soft = { pct = 18, turn = 450 },
+		Medium = { pct = 35, turn = 850 },
+		Hard = { pct = 65, turn = 1500 },
+		Snap = { pct = 95, turn = 2600 }
+	}
+	local p = presets[presetName] or presets.Medium
+	Config.Aim.HardnessPreset = presetName
+	Config.Aim.HardnessPercent = p.pct
+	Config.Aim.Smoothness = math.clamp(p.pct / 100, 0.05, 1.0)
+	Config.Input.MaxTurnRateDegPerSec = p.turn
+	ContextGuard.NotifySync()
+end
+
+local AimStateController = {}
+
+function AimStateController.SetEnabled(enabled)
+	Config.Aim.Enabled = (enabled == true) and (not Config.PanicDisabled)
+	ContextGuard.NotifySync()
+end
+
+local MiscController = {
+	LastStompTime = 0,
+	CachedRemotes = {},
+	LastRemoteScan = 0,
+	PayloadIndex = 1
+}
+
+function MiscController.FindStompRemotes()
+	local now = os.clock()
+	if #MiscController.CachedRemotes > 0 and (now - MiscController.LastRemoteScan) < 4 then
+		return MiscController.CachedRemotes
+	end
+	MiscController.LastRemoteScan = now
+	table.clear(MiscController.CachedRemotes)
+
+	local priorityNames = { "mainevent", "stomp", "action", "combat", "remote", "event", "key", "input" }
+	local seen = {}
+
+	local function addRemote(obj)
+		if obj and obj:IsA("RemoteEvent") and not seen[obj] then
+			seen[obj] = true
+			table.insert(MiscController.CachedRemotes, obj)
+		end
+	end
+
+	local mainEvent = ReplicatedStorage:FindFirstChild("MainEvent")
+	if mainEvent and mainEvent:IsA("RemoteEvent") then
+		addRemote(mainEvent)
+	end
+
+	for _, root in ipairs({ ReplicatedStorage, workspace }) do
+		for _, obj in ipairs(root:GetDescendants()) do
+			if obj:IsA("RemoteEvent") then
+				local lower = string.lower(obj.Name)
+				for _, kw in ipairs(priorityNames) do
+					if string.find(lower, kw, 1, true) then
+						addRemote(obj)
+						break
+					end
+				end
+			end
+		end
+	end
+
+	return MiscController.CachedRemotes
+end
+
+local function isTargetDownOrKnocked(char, hum)
+	if not char or not hum then return false end
+	if hum.Health <= 0 then return false end
+
+	if hum.Health <= 20 then
+		return true
+	end
+
+	local bodyEffects = char:FindFirstChild("BodyEffects")
+	if bodyEffects then
+		for _, child in ipairs(bodyEffects:GetChildren()) do
+			local n = string.lower(child.Name)
+			if string.find(n, "k.o", 1, true) or string.find(n, "ko", 1, true) or string.find(n, "knock", 1, true) or string.find(n, "down", 1, true) then
+				if child:IsA("BoolValue") and child.Value == true then
+					return true
+				elseif (child:IsA("IntValue") or child:IsA("NumberValue")) and child.Value > 0 then
+					return true
+				end
+			end
+		end
+	end
+
+	for _, attrName in ipairs({ "Knocked", "KO", "K.O", "Downed", "IsKO" }) do
+		if char:GetAttribute(attrName) == true then
+			return true
+		end
+	end
+
+	local stateOk = true
+	pcall(function()
+		local st = hum:GetState()
+		if st == Enum.HumanoidStateType.Dead or st == Enum.HumanoidStateType.FallingDown or st == Enum.HumanoidStateType.Ragdoll then
+			stateOk = true
+		end
+	end)
+	return stateOk
+end
+
+local function sendStompPayloads(remote, targetPlr, targetRoot)
+	local payloads = {
+		{ "Stomp", targetPlr },
+		{ "Stomp", targetPlr.Character },
+		{ "Stomp" },
+		{ "STOMP" },
+		{ "stomp" },
+		{ "e" },
+		{ "E" },
+		{ "Key", "e" },
+		{ "Input", "Stomp" }
+	}
+
+	local idx = MiscController.PayloadIndex
+	local chosen = payloads[idx] or payloads[1]
+	MiscController.PayloadIndex = (idx % #payloads) + 1
+
+	pcall(function()
+		remote:FireServer(table.unpack(chosen))
+	end)
+
+	if remote.Name ~= "MainEvent" then
+		local meRemote = ReplicatedStorage:FindFirstChild("MainEvent")
+		if meRemote and meRemote:IsA("RemoteEvent") then
+			pcall(function()
+				meRemote:FireServer("Stomp", targetPlr)
+			end)
+			pcall(function()
+				meRemote:FireServer("Stomp")
+			end)
+		end
+	end
+
+	pcall(function()
+		if targetRoot and targetRoot.Parent then
+			local stompVal = targetRoot.Parent:FindFirstChild("Stomped") or targetRoot.Parent:FindFirstChild("IsStomped")
+			if stompVal and stompVal:IsA("BoolValue") then
+				stompVal.Value = true
+			end
+		end
+	end)
+end
+
+function MiscController.StepAutoStomp()
+	if Config.PanicDisabled or not Config.Misc.AutoStompEnabled then return end
+	local now = os.clock()
+	local cd = tonumber(Config.Misc.AutoStompCooldown) or 0.14
+	if (now - MiscController.LastStompTime) < cd then
+		return
+	end
+
+	local _, myHum, myRoot = ContextGuard.GetLocalCharacter()
+	if not myRoot or not myHum or myHum.Health <= 0 then return end
+
+	local radius = tonumber(Config.Misc.AutoStompRadius) or 10
+	local closestPlr = nil
+	local closestRoot = nil
+	local closestDist = radius
+
+	for _, plr in ipairs(Players:GetPlayers()) do
+		if plr ~= LocalPlayer and plr.Parent and plr.Character then
+			local root = plr.Character:FindFirstChild("HumanoidRootPart") or plr.Character:FindFirstChild("UpperTorso") or plr.Character:FindFirstChild("Torso")
+			local hum = plr.Character:FindFirstChildOfClass("Humanoid")
+			if root and root:IsA("BasePart") and hum and hum.Health > 0 and isTargetDownOrKnocked(plr.Character, hum) then
+				local dist = (root.Position - myRoot.Position).Magnitude
+				if dist <= closestDist then
+					closestDist = dist
+					closestPlr = plr
+					closestRoot = root
+				end
+			end
+		end
+	end
+
+	if not closestPlr or not closestRoot then return end
+
+	local remotes = MiscController.FindStompRemotes()
+	if #remotes == 0 then return end
+
+	MiscController.LastStompTime = now
+
+	pcall(function()
+		if (closestRoot.Position - myRoot.Position).Magnitude > 2.5 then
+			myRoot.CFrame = CFrame.new(closestRoot.Position + Vector3.new(0, 1.8, 0))
+		end
+	end)
+
+	for i = 1, math.min(#remotes, 3) do
+		sendStompPayloads(remotes[i], closestPlr, closestRoot)
+	end
+end
+
+function MiscController.RunAdonisScript()
+	Config.Misc.AdonisLastStatus = "Laeuft..."
+	ContextGuard.NotifySync()
+
+	task.spawn(function()
+		local ok, err = pcall(function()
+			local src = game:HttpGet(Config.Misc.AdonisUrl, true)
+			local fn = loadstring(src)
+			if type(fn) == "function" then
+				fn()
+			else
+				error("loadstring returned non-function")
+			end
+		end)
+
+		if ok then
+			Config.Misc.AdonisExecuted = true
+			Config.Misc.AdonisLastStatus = "Gestartet (OK)"
+		else
+			Config.Misc.AdonisLastStatus = "Fehler: " .. tostring(err):sub(1, 28)
+		end
+		ContextGuard.NotifySync()
+	end)
+end
+
+workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
+	ContextGuard.Camera = workspace.CurrentCamera
+end)
+
+-- ============================================================================
+-- 3. MATHEMATIK, DA-HOOD-PREDICTION & POTATO-GRAFIK
+-- ============================================================================
+local MathEngine = {}
+
+function MathEngine.SmoothStep(t)
+	t = math.clamp(t, 0, 1)
+	return t * t * (3 - 2 * t)
+end
+
+function MathEngine.ApplyCurve(val, curveType, expVal)
+	local sign = val < 0 and -1 or 1
+	local mag = math.clamp(math.abs(val), 0, 1)
+	if curveType == "Linear" then
+		return sign * mag
+	elseif curveType == "SmoothStep" then
+		return sign * MathEngine.SmoothStep(mag)
+	else
+		return sign * (mag ^ (expVal or 1.65))
+	end
+end
+
+function MathEngine.ApplyRadialDeadzone(vec2, deadzone)
+	local mag = vec2.Magnitude
+	if mag <= deadzone then
+		return Vector2.zero
+	end
+	local scaled = (mag - deadzone) / math.max(1e-5, (1 - deadzone))
+	return vec2.Unit * math.clamp(scaled, 0, 1)
+end
+
+function MathEngine.PredictDaHoodPosition(part, usePred, predFactor, gravityDrop)
+	if not part or not part.Parent then return Vector3.zero end
+	local pos = part.Position
+	if not usePred then
+		return pos
+	end
+	local vel = Vector3.zero
+	pcall(function()
+		vel = part.AssemblyLinearVelocity or part.Velocity or Vector3.zero
+	end)
+	local factor = tonumber(predFactor) or 0.135
+	local drop = tonumber(gravityDrop) or 0
+	local predicted = pos + (vel * factor)
+	if drop ~= 0 then
+		predicted = predicted + Vector3.new(0, drop * (factor * factor), 0)
+	end
+	return predicted
+end
+
+local PotatoEngine = {}
+
+function PotatoEngine.Apply(enable)
+	Config.Potato.Enabled = enable
+	if not enable then return end
+
+	pcall(function()
+		if Config.Potato.DisableShadows then
+			Lighting.GlobalShadows = false
+		end
+		if Config.Potato.DisableEffects then
+			for _, inst in ipairs(Lighting:GetDescendants()) do
+				if inst:IsA("PostEffect") or inst:IsA("Atmosphere") or inst:IsA("Sky") then
+					inst.Enabled = false
+				end
+			end
+		end
+		if Config.Potato.DisableParticles then
+			for _, obj in ipairs(workspace:GetDescendants()) do
+				if obj:IsA("ParticleEmitter") or obj:IsA("Trail") or obj:IsA("Beam") then
+					obj.Enabled = false
+				end
+			end
+		end
+		if Config.Potato.FlattenWater then
+			local terrain = workspace:FindFirstChildOfClass("Terrain")
+			if terrain then
+				terrain.WaterWaveSize = 0
+				terrain.WaterWaveSpeed = 0
+				terrain.WaterReflectance = 0
+				terrain.WaterTransparency = 1
+			end
+		end
+	end)
+end
+
+-- ============================================================================
+-- 4. CONTROLLER-BUTTON-SELECTOR & SICHERER INPUT
+-- ============================================================================
+local InputLayer = {
+	StickMove = Vector2.zero,
+	StickLook = Vector2.zero,
+	FilteredLook = Vector2.zero,
+	LastManualInputTime = 0,
+	ListeningTarget = nil,
+	Callbacks = {}
+}
+
+function InputLayer.On(eventName, fn)
+	InputLayer.Callbacks[eventName] = InputLayer.Callbacks[eventName] or {}
+	table.insert(InputLayer.Callbacks[eventName], fn)
+end
+
+function InputLayer.Emit(eventName, ...)
+	local list = InputLayer.Callbacks[eventName]
+	if not list then return end
+	for _, fn in ipairs(list) do
+		pcall(fn, ...)
+	end
+end
+
+function InputLayer.StartListening(slotName)
+	InputLayer.ListeningTarget = slotName
+	ContextGuard.NotifySync()
+end
+
+function InputLayer.IsAimKeyActive()
+	if not Config.Aim.RequireHoldKey then
+		return true
+	end
+	local key = Config.Input.SelectedAimButton
+	if not key or key == Enum.KeyCode.Unknown then
+		key = Config.Aim.HoldGamepadButton
+	end
+	if not key or key == Enum.KeyCode.Unknown then
+		return false
+	end
+	local held = false
+	pcall(function()
+		held = UserInputService:IsGamepadButtonDown(Enum.UserInputType.Gamepad1, key)
+	end)
+	return held
+end
+
+function InputLayer.Update(dt)
+	local rawMove = Vector2.zero
+	local rawLook = Vector2.zero
+
+	pcall(function()
+		for _, state in ipairs(UserInputService:GetGamepadState(Enum.UserInputType.Gamepad1)) do
+			if state.KeyCode == Enum.KeyCode.Thumbstick1 then
+				rawMove = Vector2.new(state.Position.X, state.Position.Y)
+			elseif state.KeyCode == Enum.KeyCode.Thumbstick2 then
+				rawLook = Vector2.new(state.Position.X, state.Position.Y)
+			end
+		end
+	end)
+
+	local dz = Config.Input.RadialDeadzone
+	local moveDead = MathEngine.ApplyRadialDeadzone(rawMove, dz)
+	local lookDead = MathEngine.ApplyRadialDeadzone(rawLook, dz)
+
+	InputLayer.StickMove = Vector2.new(
+		MathEngine.ApplyCurve(moveDead.X, Config.Input.CurveType, Config.Input.CurveExponent),
+		MathEngine.ApplyCurve(moveDead.Y, Config.Input.CurveType, Config.Input.CurveExponent)
+	)
+	InputLayer.StickLook = Vector2.new(
+		MathEngine.ApplyCurve(lookDead.X, Config.Input.CurveType, Config.Input.CurveExponent),
+		MathEngine.ApplyCurve(lookDead.Y, Config.Input.CurveType, Config.Input.CurveExponent)
+	)
+
+	local alpha = math.clamp(Config.Input.AntiJitterAlpha * math.clamp((dt or (1 / 60)) * 60, 0.25, 2.0), 0.05, 1.0)
+	InputLayer.FilteredLook = InputLayer.FilteredLook:Lerp(InputLayer.StickLook, alpha)
+
+	if InputLayer.StickMove.Magnitude > Config.Input.ManualInputThreshold or InputLayer.StickLook.Magnitude > Config.Input.ManualInputThreshold then
+		InputLayer.LastManualInputTime = os.clock()
+	end
+end
+
+function InputLayer.IsManualInputActive()
+	return Config.Input.PauseOnManualInput and ((os.clock() - InputLayer.LastManualInputTime) < 0.22)
+end
+
+UserInputService.InputBegan:Connect(function(input)
+	if not input or input.UserInputType ~= Enum.UserInputType.Gamepad1 then return end
+	if not input.KeyCode or input.KeyCode == Enum.KeyCode.Unknown then return end
+	if input.KeyCode == Enum.KeyCode.Thumbstick1 or input.KeyCode == Enum.KeyCode.Thumbstick2 then
+		return
+	end
+
+	if InputLayer.ListeningTarget then
+		local slot = InputLayer.ListeningTarget
+		InputLayer.ListeningTarget = nil
+		Config.AllowControllerHotkeys = true
+		if slot == "Aim" then
+			Config.Input.SelectedAimButton = input.KeyCode
+			Config.Input.ControllerBindings.ToggleAim = input.KeyCode
+		elseif slot == "Menu" then
+			Config.Input.SelectedMenuButton = input.KeyCode
+			Config.Input.ControllerBindings.ToggleMenu = input.KeyCode
+		end
+		ContextGuard.NotifySync()
+		return
+	end
+
+	if not Config.AllowControllerHotkeys then return end
+
+	local b = Config.Input.ControllerBindings
+	if b.ToggleMenu ~= Enum.KeyCode.Unknown and input.KeyCode == b.ToggleMenu then
+		InputLayer.Emit("ToggleMenu")
+	elseif b.PrevTab ~= Enum.KeyCode.Unknown and input.KeyCode == b.PrevTab then
+		InputLayer.Emit("PrevTab")
+	elseif b.NextTab ~= Enum.KeyCode.Unknown and input.KeyCode == b.NextTab then
+		InputLayer.Emit("NextTab")
+	elseif b.ToggleAim ~= Enum.KeyCode.Unknown and input.KeyCode == b.ToggleAim then
+		InputLayer.Emit("ToggleAim")
+	elseif b.ToggleFreecam ~= Enum.KeyCode.Unknown and input.KeyCode == b.ToggleFreecam then
+		InputLayer.Emit("ToggleFreecam")
+	elseif b.PanicKillswitch ~= Enum.KeyCode.Unknown and input.KeyCode == b.PanicKillswitch then
+		InputLayer.Emit("PanicKillswitch")
+	end
+end)
+
+-- ============================================================================
+-- 5. ZIELFILTER (WALL CHECK + DEAD CHECK + FOV DETECTION)
+-- ============================================================================
+local TargetEngine = {
+	CurrentTarget = nil,
+	LockedUntil = 0,
+	LastSeenAt = 0,
+	LastSeenByUserId = {}
+}
+
+local function getViewportCenter(cam)
+	local vp = cam and cam.ViewportSize or Vector2.new(800, 600)
+	if vp.X <= 1 or vp.Y <= 1 then
+		return Vector2.new(400, 300)
+	end
+	return Vector2.new(vp.X * 0.5, vp.Y * 0.5)
+end
+
+local function isSameTeam(player, teamCheckEnabled)
+	if not teamCheckEnabled then return false end
+	local me = Players.LocalPlayer
+	if not me or not me.Team or not player.Team then return false end
+	return me.Team == player.Team
+end
+
+local function isCharacterAlive(character, enabled)
+	if not enabled then return true end
+	if not character or not character.Parent then return false end
+	local hum = character:FindFirstChildOfClass("Humanoid")
+	if not hum or not hum.Parent then return false end
+	if hum.Health <= 0 then return false end
+	local stateOk = true
+	pcall(function()
+		if hum:GetState() == Enum.HumanoidStateType.Dead then
+			stateOk = false
+		end
+	end)
+	return stateOk
+end
+
+local function getValidAnchor(character, preferredName)
+	if not character or not character.Parent then return nil end
+	local preferred = preferredName and character:FindFirstChild(preferredName)
+	if preferred and preferred:IsA("BasePart") and preferred.Parent then
+		return preferred
+	end
+	local head = character:FindFirstChild("Head")
+	if head and head:IsA("BasePart") and head.Parent then
+		return head
+	end
+	local hrp = character:FindFirstChild("HumanoidRootPart")
+	if hrp and hrp:IsA("BasePart") and hrp.Parent then
+		return hrp
+	end
+	for _, child in ipairs(character:GetChildren()) do
+		if child:IsA("BasePart") then
+			return child
+		end
+	end
+	return nil
+end
+
+local function passesWallCheck(cam, targetPos, targetChar, enabled)
+	if not enabled then return true end
+	local localChar = Players.LocalPlayer and Players.LocalPlayer.Character
+	local ok, hit = pcall(function()
+		local params = RaycastParams.new()
+		params.FilterType = Enum.RaycastFilterType.Exclude
+		params.IgnoreWater = true
+		local excl = {}
+		if localChar then table.insert(excl, localChar) end
+		if targetChar then table.insert(excl, targetChar) end
+		params.FilterDescendantsInstances = excl
+		return workspace:Raycast(cam.CFrame.Position, targetPos - cam.CFrame.Position, params)
+	end)
+	if not ok then return false end
+	return hit == nil
+end
+
+function TargetEngine.CheckFov(worldPos, fovRadius, enabled)
+	local cam = ContextGuard.GetCamera()
+	if not cam or typeof(worldPos) ~= "Vector3" then
+		return false, math.huge, Vector2.zero
+	end
+	local ok, screenPos, onScreen = pcall(function()
+		return cam:WorldToViewportPoint(worldPos)
+	end)
+	if not ok or not screenPos or not onScreen or screenPos.Z <= 0 then
+		return false, math.huge, Vector2.zero
+	end
+	local pos2D = Vector2.new(screenPos.X, screenPos.Y)
+	local distPx = (pos2D - getViewportCenter(cam)).Magnitude
+	if not enabled then
+		return true, distPx, pos2D
+	end
+	return distPx <= math.max(1, fovRadius), distPx, pos2D
+end
+
+function TargetEngine.PassesAllGates(cam, player, char, part, worldPos, fovRadius, wallEnabled, deadEnabled, fovEnabled, teamCheckEnabled)
+	if not player or player == Players.LocalPlayer or not player.Parent then
+		return false, math.huge, Vector2.zero, math.huge
+	end
+	if isSameTeam(player, teamCheckEnabled) then
+		return false, math.huge, Vector2.zero, math.huge
+	end
+	if not isCharacterAlive(char, deadEnabled) then
+		return false, math.huge, Vector2.zero, math.huge
+	end
+	if not part or not part.Parent then
+		return false, math.huge, Vector2.zero, math.huge
+	end
+
+	local worldDist = (worldPos - cam.CFrame.Position).Magnitude
+	if worldDist > Config.Aim.MaxDistanceStuds then
+		return false, math.huge, Vector2.zero, worldDist
+	end
+
+	if not passesWallCheck(cam, worldPos, char, wallEnabled) then
+		return false, math.huge, Vector2.zero, worldDist
+	end
+
+	local insideFov, pxDist, pos2D = TargetEngine.CheckFov(worldPos, fovRadius, fovEnabled)
+	if not insideFov then
+		return false, pxDist, pos2D, worldDist
+	end
+
+	return true, pxDist, pos2D, worldDist
+end
+
+function TargetEngine.SweepCaches(now)
+	if (now - ContextGuard.LastSweep) < Config.Watchdog.CacheSweepInterval then
+		return
+	end
+	ContextGuard.LastSweep = now
+	for uid, ts in pairs(TargetEngine.LastSeenByUserId) do
+		if (now - ts) > Config.Watchdog.MaxCacheAgeSeconds then
+			TargetEngine.LastSeenByUserId[uid] = nil
+		end
+	end
+	if TargetEngine.LockedUntil > (now + Config.Watchdog.MaxLockSeconds) then
+		TargetEngine.LockedUntil = now + Config.Watchdog.MaxLockSeconds
+	end
+end
+
+function TargetEngine.FindBestTarget(opts)
+	local cam = ContextGuard.GetCamera()
+	if not cam then return nil end
+
+	local fovRadius = opts.FovRadius or SmallFovController.GetEffectiveRadius()
+	local wallEnabled = (opts.WallCheck ~= nil) and opts.WallCheck or false
+	local deadEnabled = (opts.DeadCheck ~= nil) and opts.DeadCheck or false
+	local fovEnabled = (opts.FovCheck ~= nil) and opts.FovCheck or false
+	local teamEnabled = (opts.TeamCheck ~= nil) and opts.TeamCheck or false
+	local anchorName = opts.AnchorPart or Config.Aim.AnchorPart
+	local usePred = (opts.UsePrediction == true)
+	local predFactor = opts.PredictionFactor or Config.Aim.PredictionScale
+	local gravDrop = opts.GravityDrop or 0
+
+	local me = Players.LocalPlayer
+	local now = os.clock()
+	local best = nil
+
+	for _, plr in ipairs(Players:GetPlayers()) do
+		if plr ~= me and plr.Parent then
+			local char = plr.Character
+			local part = getValidAnchor(char, anchorName)
+			if part then
+				local worldPos = MathEngine.PredictDaHoodPosition(part, usePred, predFactor, gravDrop)
+				local okTarget, pxDist, pos2D, worldDist = TargetEngine.PassesAllGates(
+					cam, plr, char, part, worldPos, fovRadius, wallEnabled, deadEnabled, fovEnabled, teamEnabled
+				)
+				if okTarget then
+					local normScreen = pxDist / math.max(1, fovRadius)
+					local normWorld = math.clamp(worldDist / math.max(1, Config.Aim.MaxDistanceStuds), 0, 1)
+					local score = (Config.Aim.TargetMode == "ClosestWorld" and normWorld)
+						or (Config.Aim.TargetMode == "Weighted" and (normScreen * 0.7 + normWorld * 0.3))
+						or normScreen
+
+					TargetEngine.LastSeenByUserId[plr.UserId] = now
+					if not best or score < best.Score then
+						best = {
+							Player = plr,
+							UserId = plr.UserId,
+							Character = char,
+							Part = part,
+							WorldPos = worldPos,
+							ScreenPos = pos2D,
+							PxDist = pxDist,
+							WorldDist = worldDist,
+							Score = score,
+							UpdatedAt = now
+						}
+					end
+				end
+			end
+		end
+	end
+
+	return best
+end
+
+function TargetEngine.Step()
+	local now = os.clock()
+	TargetEngine.SweepCaches(now)
+
+	if Config.PanicDisabled then
+		TargetEngine.CurrentTarget = nil
+		return nil
+	end
+
+	local cam = ContextGuard.GetCamera()
+	if not cam then
+		TargetEngine.CurrentTarget = nil
+		return nil
+	end
+
+	if TargetEngine.CurrentTarget and ((now - TargetEngine.LastSeenAt) > Config.Watchdog.StaleTargetSeconds) then
+		TargetEngine.CurrentTarget = nil
+		TargetEngine.LockedUntil = 0
+	end
+
+	local activeFov = SmallFovController.GetEffectiveRadius()
+	local enforceFov = Config.Aim.RequireSmallFovOnly or Config.Aim.RequireFovCheck
+
+	local best = TargetEngine.FindBestTarget({
+		FovRadius = activeFov,
+		WallCheck = Config.Aim.RequireWallCheck,
+		DeadCheck = Config.Aim.RequireDeadCheck,
+		FovCheck = enforceFov,
+		TeamCheck = Config.Aim.TeamCheck,
+		AnchorPart = Config.Aim.AnchorPart,
+		UsePrediction = Config.Aim.UsePrediction,
+		PredictionFactor = Config.Aim.PredictionScale
+	})
+
+	if Config.Aim.StickyLock and TargetEngine.CurrentTarget then
+		local curPlr = TargetEngine.CurrentTarget.Player
+		local curChar = curPlr and curPlr.Parent and curPlr.Character
+		local curPart = curChar and getValidAnchor(curChar, Config.Aim.AnchorPart)
+		local maxLockEnd = math.min(TargetEngine.LockedUntil, now + Config.Watchdog.MaxLockSeconds)
+
+		if curPart and now < maxLockEnd then
+			local curPos = MathEngine.PredictDaHoodPosition(curPart, Config.Aim.UsePrediction, Config.Aim.PredictionScale, 0)
+			local okTarget, pxDist, pos2D, wDist = TargetEngine.PassesAllGates(
+				cam, curPlr, curChar, curPart, curPos, activeFov,
+				Config.Aim.RequireWallCheck, Config.Aim.RequireDeadCheck, enforceFov, Config.Aim.TeamCheck
+			)
+			if okTarget then
+				local curScore = pxDist / math.max(1, activeFov)
+				if not best or best.Player == curPlr or (curScore - best.Score) <= Config.Aim.SwitchThreshold then
+					TargetEngine.LastSeenAt = now
+					TargetEngine.CurrentTarget = {
+						Player = curPlr,
+						UserId = curPlr.UserId,
+						Character = curChar,
+						Part = curPart,
+						WorldPos = curPos,
+						ScreenPos = pos2D,
+						PxDist = pxDist,
+						WorldDist = wDist,
+						Score = curScore,
+						UpdatedAt = now
+					}
+					return TargetEngine.CurrentTarget
+				end
+			end
+		end
+	end
+
+	if best then
+		TargetEngine.CurrentTarget = best
+		TargetEngine.LastSeenAt = now
+		local capLock = math.min(Config.Aim.LockDuration, Config.Watchdog.MaxLockSeconds)
+		TargetEngine.LockedUntil = now + math.max(0.05, capLock)
+	else
+		TargetEngine.CurrentTarget = nil
+	end
+
+	return TargetEngine.CurrentTarget
+end
+
+-- ============================================================================
+-- 6. CRASH-SICHERES MAGIC BULLET / SILENT AIM & RAGE-OVERRIDE
+-- ============================================================================
+local CombatEngine = {
+	LastShotTime = 0,
+	CachedSilentTarget = nil,
+	ForcedRageTarget = nil,
+	CachedAt = 0,
+	InHook = false,
+	HooksInstalled = false
+}
+
+local function isCallerInternal()
+	if type(checkcaller) == "function" then
+		local ok, res = pcall(checkcaller)
+		if ok then return res == true end
+	end
+	return false
+end
+
+local function safeMethodName()
+	if type(getnamecallmethod) == "function" then
+		local ok, m = pcall(getnamecallmethod)
+		if ok and type(m) == "string" then
+			return m
+		end
+	end
+	return nil
+end
+
+function CombatEngine.SetForcedRageTarget(entry)
+	CombatEngine.ForcedRageTarget = entry
+	if entry then
+		CombatEngine.CachedSilentTarget = entry
+		CombatEngine.CachedAt = os.clock()
+	end
+end
+
+function CombatEngine.RefreshSilentTarget()
+	if Config.PanicDisabled then
+		CombatEngine.CachedSilentTarget = nil
+		CombatEngine.CachedAt = os.clock()
+		return nil
+	end
+
+	if Config.Rage.Enabled and Config.Rage.HitRageTargetWithoutAim and CombatEngine.ForcedRageTarget then
+		local ft = CombatEngine.ForcedRageTarget
+		if ft.Part and ft.Part.Parent and typeof(ft.WorldPos) == "Vector3" then
+			CombatEngine.CachedSilentTarget = ft
+			CombatEngine.CachedAt = os.clock()
+			return ft
+		end
+	end
+
+	if not Config.SilentAim.Enabled then
+		CombatEngine.CachedSilentTarget = nil
+		CombatEngine.CachedAt = os.clock()
+		return nil
+	end
+
+	local ok, found = pcall(function()
+		return TargetEngine.FindBestTarget({
+			FovRadius = SilentFovController.GetRadius(),
+			WallCheck = Config.SilentAim.RequireWallCheck,
+			DeadCheck = Config.SilentAim.RequireDeadCheck,
+			FovCheck = Config.SilentAim.RequireDetectionFov,
+			TeamCheck = Config.SilentAim.TeamCheck,
+			AnchorPart = Config.SilentAim.HitPart,
+			UsePrediction = Config.SilentAim.UsePrediction,
+			PredictionFactor = Config.SilentAim.PredictionFactor,
+			GravityDrop = Config.SilentAim.GravityDrop
+		})
+	end)
+
+	if ok and found and found.Part and found.Part.Parent and typeof(found.WorldPos) == "Vector3" then
+		CombatEngine.CachedSilentTarget = found
+	else
+		CombatEngine.CachedSilentTarget = nil
+	end
+	CombatEngine.CachedAt = os.clock()
+	return CombatEngine.CachedSilentTarget
+end
+
+function CombatEngine.GetSilentAimTarget()
+	if Config.PanicDisabled then
+		return nil
+	end
+
+	if Config.Rage.Enabled and Config.Rage.HitRageTargetWithoutAim then
+		local ft = CombatEngine.ForcedRageTarget
+		if ft and ft.Part and ft.Part.Parent and typeof(ft.WorldPos) == "Vector3" then
+			return ft
+		end
+	end
+
+	if not Config.SilentAim.Enabled then
+		return nil
+	end
+	local now = os.clock()
+	if (now - CombatEngine.CachedAt) > 0.03 then
+		CombatEngine.RefreshSilentTarget()
+	end
+	local t = CombatEngine.CachedSilentTarget
+	if t and t.Part and t.Part.Parent and typeof(t.WorldPos) == "Vector3" then
+		if Config.SilentAim.HitChance >= 100 or math.random(1, 100) <= Config.SilentAim.HitChance then
+			return t
+		end
+	end
+	return nil
+end
+
+local function isRedirectActive()
+	if Config.PanicDisabled then return false end
+	if Config.Rage.Enabled and Config.Rage.HitRageTargetWithoutAim and CombatEngine.ForcedRageTarget then
+		return true
+	end
+	return Config.SilentAim.Enabled == true
+end
+
+local function redirectRayToTarget(originPos, rawDirOrRay, targetPos, isRaycast)
+	if typeof(originPos) ~= "Vector3" or typeof(targetPos) ~= "Vector3" then
+		return rawDirOrRay
+	end
+	local delta = targetPos - originPos
+	if delta.Magnitude < 1e-4 then
+		return rawDirOrRay
+	end
+	local dirUnit = delta.Unit
+	if isRaycast then
+		local len = (typeof(rawDirOrRay) == "Vector3" and rawDirOrRay.Magnitude > 1) and rawDirOrRay.Magnitude or math.max(delta.Magnitude + 10, 1000)
+		return dirUnit * len
+	else
+		local len = (typeof(rawDirOrRay) == "Ray" and rawDirOrRay.Direction.Magnitude > 1) and rawDirOrRay.Direction.Magnitude or math.max(delta.Magnitude + 10, 1000)
+		return Ray.new(originPos, dirUnit * len)
+	end
+end
+
+local function rewriteRemoteArgForTarget(val, targetPos)
+	if typeof(val) == "Vector3" then
+		if Config.SilentAim.RemoteMode == "DirectionUnit" then
+			local cam = ContextGuard.GetCamera()
+			local origin = cam and cam.CFrame.Position or targetPos
+			local d = targetPos - origin
+			return d.Magnitude > 1e-4 and d.Unit or val
+		end
+		return targetPos
+	elseif typeof(val) == "CFrame" then
+		if Config.SilentAim.RemoteMode == "LookAtCFrame" then
+			return CFrame.lookAt(val.Position, targetPos)
+		end
+		return CFrame.new(targetPos)
+	elseif type(val) == "table" then
+		local changed = false
+		for k, v in pairs(val) do
+			if typeof(v) == "Vector3" or typeof(v) == "CFrame" then
+				val[k] = rewriteRemoteArgForTarget(v, targetPos)
+				changed = true
+			elseif type(v) == "table" then
+				val[k] = rewriteRemoteArgForTarget(v, targetPos)
+			end
+		end
+		return val, changed
+	end
+	return val, false
+end
+
+function CombatEngine.InstallSafeHooks()
+	if CombatEngine.HooksInstalled then return end
+	if type(hookmetamethod) ~= "function" then return end
+	CombatEngine.HooksInstalled = true
+
+	local mouse = nil
+	pcall(function()
+		if LocalPlayer then
+			mouse = LocalPlayer:GetMouse()
+		end
+	end)
+
+	pcall(function()
+		local oldIndex
+		oldIndex = hookmetamethod(game, "__index", function(self, key)
+			if not CombatEngine.InHook and not isCallerInternal() and isRedirectActive() and Config.SilentAim.HookMouse and mouse and self == mouse then
+				if key == "Hit" or key == "Target" or key == "UnitRay" then
+					CombatEngine.InHook = true
+					local chosen = CombatEngine.GetSilentAimTarget()
+					CombatEngine.InHook = false
+					if chosen and chosen.Part and chosen.Part.Parent and typeof(chosen.WorldPos) == "Vector3" then
+						if key == "Hit" then
+							return CFrame.new(chosen.WorldPos)
+						elseif key == "Target" then
+							return chosen.Part
+						elseif key == "UnitRay" then
+							local cam = ContextGuard.GetCamera()
+							if cam then
+								local origin = cam.CFrame.Position
+								local diff = chosen.WorldPos - origin
+								if diff.Magnitude > 1e-4 then
+									return Ray.new(origin, diff.Unit)
+								end
+							end
+						end
+					end
+				end
+			end
+			return oldIndex(self, key)
+		end)
+	end)
+
+	pcall(function()
+		local oldNamecall
+		oldNamecall = hookmetamethod(game, "__namecall", function(self, ...)
+			if not CombatEngine.InHook and not isCallerInternal() and isRedirectActive() and Config.SilentAim.HookNamecall then
+				local method = safeMethodName()
+				if method == "Raycast" or method == "FindPartOnRayWithIgnoreList" or method == "FindPartOnRayWithWhitelist" or method == "FindPartOnRay" or method == "FireServer" or method == "InvokeServer" then
+					CombatEngine.InHook = true
+					local chosen = CombatEngine.GetSilentAimTarget()
+					CombatEngine.InHook = false
+
+					if chosen and typeof(chosen.WorldPos) == "Vector3" then
+						local args = { ... }
+						if method == "Raycast" and typeof(args[1]) == "Vector3" then
+							args[2] = redirectRayToTarget(args[1], args[2], chosen.WorldPos, true)
+							return oldNamecall(self, table.unpack(args))
+						elseif (method == "FindPartOnRayWithIgnoreList" or method == "FindPartOnRayWithWhitelist" or method == "FindPartOnRay") and typeof(args[1]) == "Ray" then
+							args[1] = redirectRayToTarget(args[1].Origin, args[1], chosen.WorldPos, false)
+							return oldNamecall(self, table.unpack(args))
+						elseif method == "FireServer" or method == "InvokeServer" then
+							local changed = false
+							for i, v in ipairs(args) do
+								if typeof(v) == "Vector3" or typeof(v) == "CFrame" then
+									args[i] = rewriteRemoteArgForTarget(v, chosen.WorldPos)
+									changed = true
+								elseif type(v) == "table" then
+									local updatedTbl, tblChanged = rewriteRemoteArgForTarget(v, chosen.WorldPos)
+									args[i] = updatedTbl
+									if tblChanged then changed = true end
+								end
+							end
+							if changed then
+								return oldNamecall(self, table.unpack(args))
+							end
+						end
+					end
+				end
+			end
+			return oldNamecall(self, ...)
+		end)
+	end)
+end
+
+function CombatEngine.Step(dt, target)
+	if Config.PanicDisabled or not Config.Aim.Enabled then return end
+	local cam = ContextGuard.GetCamera()
+	if not cam or not target then return end
+
+	local activeFov = SmallFovController.GetEffectiveRadius()
+	local enforceFov = Config.Aim.RequireSmallFovOnly or Config.Aim.RequireFovCheck
+
+	local okTarget, pxDist = TargetEngine.PassesAllGates(
+		cam, target.Player, target.Character, target.Part, target.WorldPos,
+		activeFov, Config.Aim.RequireWallCheck, Config.Aim.RequireDeadCheck, enforceFov, Config.Aim.TeamCheck
+	)
+	if not okTarget then
+		TargetEngine.CurrentTarget = nil
+		return
+	end
+
+	if not InputLayer.IsAimKeyActive() or InputLayer.IsManualInputActive() then
+		return
+	end
+	if pxDist <= Config.Aim.DeadzonePx then
+		return
+	end
+
+	pcall(function()
+		local camPos = cam.CFrame.Position
+		local goal = CFrame.lookAt(camPos, target.WorldPos)
+		local hardnessRatio = math.clamp(Config.Aim.HardnessPercent / 100, 0.05, 1.0)
+		local blended = cam.CFrame:Lerp(goal, hardnessRatio)
+
+		local maxStepRad = math.rad(Config.Input.MaxTurnRateDegPerSec * math.clamp(dt or (1 / 60), 1 / 240, 0.1))
+		local curLook = cam.CFrame.LookVector
+		local nextLook = blended.LookVector
+		local angle = math.acos(math.clamp(curLook:Dot(nextLook), -1, 1))
+		if angle > maxStepRad and angle > 1e-5 then
+			nextLook = curLook:Lerp(nextLook, maxStepRad / angle).Unit
+		end
+
+		cam.CFrame = CFrame.lookAt(camPos, camPos + nextLook)
+	end)
+end
+
+-- ============================================================================
+-- RAGE KILLING ENGINE (20 RADIUS · ULTRA-SPIN · OHNE DRUECKEN AUF SACHEN)
+-- ============================================================================
+local RageEngine = {
+	Angle = 0,
+	LastAttack = 0
+}
+
+function RageEngine.GetServerPlayers()
+	local list = {}
+	for _, plr in ipairs(Players:GetPlayers()) do
+		if plr ~= LocalPlayer and plr.Parent then
+			table.insert(list, plr)
+		end
+	end
+	table.sort(list, function(a, b)
+		return string.lower(a.Name) < string.lower(b.Name)
+	end)
+	return list
+end
+
+function RageEngine.GetSelectedPlayer()
+	if Config.Rage.SelectedUserId then
+		for _, plr in ipairs(Players:GetPlayers()) do
+			if plr ~= LocalPlayer and plr.UserId == Config.Rage.SelectedUserId and plr.Parent then
+				Config.Rage.SelectedName = plr.Name
+				return plr
+			end
+		end
+	end
+
+	local list = RageEngine.GetServerPlayers()
+	if #list > 0 then
+		Config.Rage.SelectedUserId = list[1].UserId
+		Config.Rage.SelectedName = list[1].Name
+		return list[1]
+	end
+
+	Config.Rage.SelectedUserId = nil
+	Config.Rage.SelectedName = "Kein Ziel"
+	return nil
+end
+
+function RageEngine.CycleTarget()
+	local list = RageEngine.GetServerPlayers()
+	if #list == 0 then
+		Config.Rage.SelectedUserId = nil
+		Config.Rage.SelectedName = "Kein Ziel"
+		CombatEngine.SetForcedRageTarget(nil)
+		ContextGuard.NotifySync()
+		return nil
+	end
+
+	local nextIdx = 1
+	for i, plr in ipairs(list) do
+		if plr.UserId == Config.Rage.SelectedUserId then
+			nextIdx = (i % #list) + 1
+			break
+		end
+	end
+
+	local chosen = list[nextIdx]
+	Config.Rage.SelectedUserId = chosen.UserId
+	Config.Rage.SelectedName = chosen.Name
+	ContextGuard.NotifySync()
+	return chosen
+end
+
+local function performRageAttack(myChar)
+	pcall(function()
+		if myChar then
+			local tool = myChar:FindFirstChildOfClass("Tool")
+			if tool and type(tool.Activate) == "function" then
+				tool:Activate()
+			end
+		end
+	end)
+end
+
+function RageEngine.Step(dt)
+	if Config.PanicDisabled or not Config.Rage.Enabled then
+		CombatEngine.SetForcedRageTarget(nil)
+		return
+	end
+
+	local targetPlr = RageEngine.GetSelectedPlayer()
+	if not targetPlr or not targetPlr.Character then
+		CombatEngine.SetForcedRageTarget(nil)
+		return
+	end
+
+	local targetPart = getValidAnchor(targetPlr.Character, Config.SilentAim.HitPart)
+	if not targetPart or not targetPart.Parent then
+		CombatEngine.SetForcedRageTarget(nil)
+		return
+	end
+
+	local predPos = MathEngine.PredictDaHoodPosition(
+		targetPart,
+		Config.SilentAim.UsePrediction,
+		Config.SilentAim.PredictionFactor,
+		Config.SilentAim.GravityDrop
+	)
+
+	if Config.Rage.HitRageTargetWithoutAim then
+		CombatEngine.InstallSafeHooks()
+		CombatEngine.SetForcedRageTarget({
+			Player = targetPlr,
+			UserId = targetPlr.UserId,
+			Character = targetPlr.Character,
+			Part = targetPart,
+			WorldPos = predPos,
+			UpdatedAt = os.clock()
+		})
+	else
+		CombatEngine.SetForcedRageTarget(nil)
+	end
+
+	local myChar, myHum, myRoot = ContextGuard.GetLocalCharacter()
+	if not myChar or not myHum or not myRoot then
+		return
+	end
+
+	local radius = tonumber(Config.Rage.OrbitRadius) or 20
+	local spinSpeed = tonumber(Config.Rage.SpinSpeed) or 65
+	local heightOff = tonumber(Config.Rage.HeightOffset) or 2
+
+	RageEngine.Angle = (RageEngine.Angle + spinSpeed * dt) % (math.pi * 2)
+
+	local centerPos = targetPart.Position
+	local offsetX = math.cos(RageEngine.Angle) * radius
+	local offsetZ = math.sin(RageEngine.Angle) * radius
+	local orbitPos = Vector3.new(centerPos.X + offsetX, centerPos.Y + heightOff, centerPos.Z + offsetZ)
+
+	pcall(function()
+		myRoot.AssemblyLinearVelocity = Vector3.zero
+		myRoot.AssemblyAngularVelocity = Vector3.zero
+		if Config.Rage.FaceTarget then
+			myRoot.CFrame = CFrame.lookAt(orbitPos, centerPos)
+		else
+			myRoot.CFrame = CFrame.new(orbitPos) * CFrame.Angles(0, RageEngine.Angle, 0)
+		end
+	end)
+
+	if Config.Rage.AutoKill then
+		local now = os.clock()
+		if (now - RageEngine.LastAttack) >= (tonumber(Config.Rage.KillInterval) or 0.08) then
+			RageEngine.LastAttack = now
+			performRageAttack(myChar)
+		end
+	end
+end
+
+-- ============================================================================
+-- STRIKT EIN EINZIGER FOV-KREIS (Drawing ODER Frame, niemals beide!)
+-- ============================================================================
+local FovVisual = {
+	SingleFrame = nil,
+	SingleStroke = nil,
+	SingleDrawing = nil,
+	UseDrawing = false
+}
+
+function FovVisual.Init(parentGui)
+	for _, oldName in ipairs({ "YzxSmallFovCircle", "YzxSilentDetectionFovCircle", "YzxSingleFovCircle" }) do
+		local old = parentGui:FindFirstChild(oldName)
+		if old then old:Destroy() end
+	end
+
+	local frame = Instance.new("Frame")
+	frame.Name = "YzxSingleFovCircle"
+	frame.AnchorPoint = Vector2.new(0.5, 0.5)
+	frame.Position = UDim2.fromScale(0.5, 0.5)
+	frame.BackgroundTransparency = 1
+	frame.Visible = false
+	frame.Parent = parentGui
+
+	Instance.new("UICorner", frame).CornerRadius = UDim.new(1, 0)
+	local stroke = Instance.new("UIStroke", frame)
+	stroke.Color = Config.Theme.FovColor
+	stroke.Thickness = Config.ESP.FovThickness
+
+	FovVisual.SingleFrame = frame
+	FovVisual.SingleStroke = stroke
+
+	pcall(function()
+		if type(Drawing) == "table" and type(Drawing.new) == "function" then
+			local c = Drawing.new("Circle")
+			c.Visible = false
+			c.Thickness = Config.ESP.FovThickness
+			c.NumSides = Config.ESP.FovNumSides
+			c.Filled = false
+			c.Color = Config.Theme.FovColor
+			FovVisual.SingleDrawing = c
+			FovVisual.UseDrawing = true
+		end
+	end)
+end
+
+function FovVisual.Update()
+	local showCircle = false
+	local radius = SmallFovController.GetEffectiveRadius()
+
+	if not Config.PanicDisabled then
+		if Config.SilentAim.Enabled and Config.SilentAim.ShowDetectionFov and Config.SilentAim.RequireDetectionFov then
+			showCircle = true
+			radius = SilentFovController.GetRadius()
+		elseif Config.ESP.ShowSmallFovCircle then
+			showCircle = true
+			radius = SmallFovController.GetEffectiveRadius()
+		end
+	end
+
+	radius = math.clamp(radius, 20, 260)
+
+	if FovVisual.UseDrawing and FovVisual.SingleDrawing then
+		if FovVisual.SingleFrame then
+			FovVisual.SingleFrame.Visible = false
+		end
+		local cam = ContextGuard.GetCamera()
+		local center = getViewportCenter(cam)
+		pcall(function()
+			FovVisual.SingleDrawing.Visible = showCircle
+			FovVisual.SingleDrawing.Radius = radius
+			FovVisual.SingleDrawing.Thickness = Config.ESP.FovThickness
+			FovVisual.SingleDrawing.Color = Config.Theme.FovColor
+			FovVisual.SingleDrawing.Position = center
+		end)
+	else
+		if FovVisual.SingleDrawing then
+			pcall(function() FovVisual.SingleDrawing.Visible = false end)
+		end
+		if FovVisual.SingleFrame and FovVisual.SingleStroke then
+			FovVisual.SingleFrame.Visible = showCircle
+			FovVisual.SingleFrame.Size = UDim2.fromOffset(radius * 2, radius * 2)
+			FovVisual.SingleStroke.Color = Config.Theme.FovColor
+			FovVisual.SingleStroke.Thickness = Config.ESP.FovThickness
+		end
+	end
+end
+
+local FreecamEngine = {
+	Active = false,
+	Velocity = Vector3.zero,
+	Yaw = 0,
+	Pitch = 0,
+	SavedCameraType = nil
+}
+
+function FreecamEngine.SetEnabled(state)
+	if Config.PanicDisabled then state = false end
+	if FreecamEngine.Active == state then return end
+	FreecamEngine.Active = state
+	Config.Freecam.Enabled = state
+	local cam = ContextGuard.GetCamera()
+	if not cam then return end
+
+	if state then
+		FreecamEngine.SavedCameraType = cam.CameraType
+		cam.CameraType = Enum.CameraType.Scriptable
+		local _, y, p = cam.CFrame:ToEulerAnglesYXZ()
+		FreecamEngine.Yaw, FreecamEngine.Pitch = y, p
+		FreecamEngine.Velocity = Vector3.zero
+	else
+		cam.CameraType = FreecamEngine.SavedCameraType or Enum.CameraType.Custom
+		FreecamEngine.Velocity = Vector3.zero
+		if Config.Freecam.ClearTargetOnExit then
+			TargetEngine.CurrentTarget = nil
+		end
+	end
+end
+
+function FreecamEngine.Step(dt)
+	if not FreecamEngine.Active or Config.PanicDisabled then return end
+	local cam = ContextGuard.GetCamera()
+	if not cam then return end
+
+	local look = InputLayer.FilteredLook
+	local sens = math.rad(Config.Freecam.LookSensitivity * 180) * dt
+	FreecamEngine.Yaw = FreecamEngine.Yaw - look.X * sens
+	FreecamEngine.Pitch = math.clamp(FreecamEngine.Pitch + look.Y * sens, math.rad(-85), math.rad(85))
+
+	local rotCF = CFrame.fromEulerAnglesYXZ(FreecamEngine.Pitch, FreecamEngine.Yaw, 0)
+	local move2D = InputLayer.StickMove
+	local vert = 0
+	if UserInputService:IsKeyDown(Enum.KeyCode.E) then vert = vert + 1 end
+	if UserInputService:IsKeyDown(Enum.KeyCode.Q) then vert = vert - 1 end
+
+	local dir = (rotCF.RightVector * move2D.X) + (rotCF.LookVector * move2D.Y) + Vector3.new(0, vert, 0)
+	if dir.Magnitude > 1 then dir = dir.Unit end
+	local desiredVel = dir * Config.Freecam.MoveSpeed
+	local rate = dir.Magnitude > 0.01 and Config.Freecam.Acceleration or Config.Freecam.Deceleration
+	FreecamEngine.Velocity = FreecamEngine.Velocity:Lerp(desiredVel, math.clamp(rate * dt * 60, 0.02, 1))
+	cam.CFrame = CFrame.new(cam.CFrame.Position + FreecamEngine.Velocity * dt) * rotCF
+end
+
+local MovementEngine = {}
+
+function MovementEngine.Step()
+	if Config.PanicDisabled or FreecamEngine.Active then return end
+	local char, hum, root = ContextGuard.GetLocalCharacter()
+	if not char or not hum or not root then return end
+
+	local state = hum:GetState()
+	if Config.Movement.AutoVault and (state == Enum.HumanoidStateType.Running or state == Enum.HumanoidStateType.Freefall) then
+		pcall(function()
+			local params = RaycastParams.new()
+			params.FilterType = Enum.RaycastFilterType.Exclude
+			params.FilterDescendantsInstances = { char }
+			local hit = workspace:Raycast(root.Position, root.CFrame.LookVector * Config.Movement.VaultCheckDistance, params)
+			if hit then
+				local above = workspace:Raycast(hit.Position + Vector3.new(0, Config.Movement.VaultStepHeight, 0), Vector3.new(0, -Config.Movement.VaultStepHeight, 0), params)
+				if not above then
+					hum.Jump = true
+				end
+			end
+		end)
+	end
+
+	if Config.Movement.LandingDamping and state == Enum.HumanoidStateType.Landed then
+		pcall(function()
+			local v = root.AssemblyLinearVelocity
+			root.AssemblyLinearVelocity = Vector3.new(v.X, v.Y * (1 - Config.Movement.LandingDampingFactor), v.Z)
+		end)
+	end
+end
+
+-- ============================================================================
+-- 7. PINKE SCHNEESTERNE AUF DEN PINKEN SEITEN
+-- ============================================================================
+local PinkSnowSystem = {
+	Container = nil,
+	Stars = {},
+	Glyphs = { "✦", "✧", "❄", "✶" }
+}
+
+local function resetStar(star, parentWidth, parentHeight, startRandomY)
+	local size = math.random(Config.Snow.MinSize, Config.Snow.MaxSize)
+	local xPos = math.random(4, math.max(8, parentWidth - size - 4))
+	local yPos = startRandomY and math.random(-parentHeight, parentHeight) or -size - math.random(2, 24)
+	star.Size = size
+	star.X = xPos
+	star.Y = yPos
+	star.Speed = math.random(Config.Snow.MinSpeed, Config.Snow.MaxSpeed)
+	star.DriftAmp = math.random(6, 18)
+	star.DriftFreq = math.random(15, 35) * 0.1
+	star.Phase = math.random() * math.pi * 2
+	star.RotSpeed = math.random(-70, 70)
+	star.Angle = math.random(0, 360)
+
+	local lbl = star.Label
+	if lbl and lbl.Parent then
+		lbl.Text = PinkSnowSystem.Glyphs[math.random(1, #PinkSnowSystem.Glyphs)]
+		lbl.TextSize = size
+		lbl.Position = UDim2.fromOffset(star.X, star.Y)
+		lbl.Rotation = star.Angle
+		lbl.TextColor3 = (math.random() > 0.4) and Config.Theme.SnowPink or Config.Theme.SnowBright
+		lbl.TextTransparency = math.random(5, 28) * 0.01
+	end
+end
+
+function PinkSnowSystem.Mount(parentPage)
+	if not parentPage then return end
+
+	local old = parentPage:FindFirstChild("YzxPinkSnowLayer")
+	if old then
+		old:Destroy()
+	end
+	PinkSnowSystem.Stars = {}
+
+	local layer = Instance.new("Frame")
+	layer.Name = "YzxPinkSnowLayer"
+	layer.Size = UDim2.fromScale(1, 1)
+	layer.BackgroundTransparency = 1
+	layer.BorderSizePixel = 0
+	layer.ZIndex = 20
+	layer.ClipsDescendants = true
+	layer.Parent = parentPage
+	PinkSnowSystem.Container = layer
+
+	local w = math.max(120, parentPage.AbsoluteSize.X)
+	local h = math.max(120, parentPage.AbsoluteSize.Y)
+
+	for i = 1, Config.Snow.StarCount do
+		local lbl = Instance.new("TextLabel")
+		lbl.Name = "PinkStar_" .. tostring(i)
+		lbl.BackgroundTransparency = 1
+		lbl.Font = Enum.Font.GothamBold
+		lbl.TextColor3 = Config.Theme.SnowPink
+		lbl.ZIndex = 21
+		lbl.Parent = layer
+
+		local entry = { Label = lbl }
+		resetStar(entry, w, h, true)
+		table.insert(PinkSnowSystem.Stars, entry)
+	end
+end
+
+function PinkSnowSystem.Step(dt, isVisible)
+	local layer = PinkSnowSystem.Container
+	if not layer or not layer.Parent then return end
+	if not Config.Snow.Enabled or not isVisible then
+		layer.Visible = false
+		return
+	end
+	layer.Visible = true
+
+	local w = math.max(120, layer.AbsoluteSize.X)
+	local h = math.max(120, layer.AbsoluteSize.Y)
+	local now = os.clock()
+
+	for _, star in ipairs(PinkSnowSystem.Stars) do
+		star.Y = star.Y + star.Speed * dt
+		star.Angle = (star.Angle + star.RotSpeed * dt) % 360
+		local sway = math.sin(now * star.DriftFreq + star.Phase) * star.DriftAmp
+		local drawX = math.clamp(star.X + sway, 0, math.max(0, w - star.Size))
+
+		if star.Y > (h + star.Size) then
+			resetStar(star, w, h, false)
+		else
+			local lbl = star.Label
+			if lbl and lbl.Parent then
+				lbl.Position = UDim2.fromOffset(drawX, star.Y)
+				lbl.Rotation = star.Angle
+			end
+		end
+	end
+end
+
+-- ============================================================================
+-- 8. SEHR HELLES PINKES HUB-UI MIT GEFIXTEM AUTO-STOMP 10M IM MISC-TAB
+-- ============================================================================
+local PinkHub = {
+	Tabs = { "Aim", "FOV", "Silent", "Rage", "Pad", "Cam", "Move", "Cfg", "Misc" },
+	ActiveTab = 1,
+	Open = false,
+	Accepted = false,
+	Main = nil,
+	Popup = nil,
+	StatusLabel = nil,
+	TabButtons = {},
+	TabPages = {}
+}
+
+local function attachButtonEffects(btn, baseColor, hoverColor)
+	btn.MouseEnter:Connect(function()
+		playTween(btn, TWEEN_FAST, { BackgroundColor3 = hoverColor })
+	end)
+	btn.MouseLeave:Connect(function()
+		playTween(btn, TWEEN_FAST, { BackgroundColor3 = baseColor })
+	end)
+	btn.MouseButton1Down:Connect(function()
+		playTween(btn, TWEEN_FAST, { Size = UDim2.new(btn.Size.X.Scale, btn.Size.X.Offset, btn.Size.Y.Scale, math.max(18, btn.Size.Y.Offset - 1)) })
+	end)
+	btn.MouseButton1Up:Connect(function()
+		playTween(btn, TWEEN_FAST, { Size = UDim2.new(btn.Size.X.Scale, btn.Size.X.Offset, btn.Size.Y.Scale, btn.Size.Y.Offset + 1) })
+	end)
+end
+
+local function addToggle(parent, text, getter, setter)
+	local row = Instance.new("TextButton")
+	row.Size = UDim2.new(1, 0, 0, 29)
+	row.BackgroundColor3 = Config.Theme.Panel
+	row.BackgroundTransparency = 0.08
+	row.Text = ""
+	row.AutoButtonColor = false
+	row.ZIndex = 5
+	row.Parent = parent
+	Instance.new("UICorner", row).CornerRadius = UDim.new(0, 9)
+
+	local stroke = Instance.new("UIStroke", row)
+	stroke.Color = Config.Theme.Accent
+	stroke.Thickness = 1.05
+	stroke.Transparency = 0.25
+
+	local lbl = Instance.new("TextLabel")
+	lbl.Size = UDim2.new(1, -68, 1, 0)
+	lbl.Position = UDim2.fromOffset(10, 0)
+	lbl.BackgroundTransparency = 1
+	lbl.TextXAlignment = Enum.TextXAlignment.Left
+	lbl.Font = Enum.Font.GothamBold
+	lbl.TextSize = 11
+	lbl.TextColor3 = Config.Theme.Text
+	lbl.Text = text
+	lbl.ZIndex = 6
+	lbl.Parent = row
+
+	local badge = Instance.new("TextLabel")
+	badge.Size = UDim2.fromOffset(48, 19)
+	badge.Position = UDim2.new(1, -56, 0.5, -9.5)
+	badge.Font = Enum.Font.GothamBold
+	badge.TextSize = 10
+	badge.ZIndex = 6
+	badge.Parent = row
+	Instance.new("UICorner", badge).CornerRadius = UDim.new(0, 6)
+
+	local bStroke = Instance.new("UIStroke", badge)
+	bStroke.Color = Config.Theme.Accent
+	bStroke.Thickness = 1
+	bStroke.Transparency = 0.25
+
+	local function sync()
+		local val = getter() == true
+		badge.Text = val and "ON" or "OFF"
+		playTween(badge, TWEEN_FAST, {
+			BackgroundColor3 = val and Config.Theme.OnBg or Config.Theme.OffBg,
+			TextColor3 = val and Color3.fromRGB(255, 255, 255) or Config.Theme.AccentSoft
+		})
+		playTween(stroke, TWEEN_FAST, {
+			Transparency = val and 0.05 or 0.3,
+			Thickness = val and 1.35 or 1.05
+		})
+	end
+	sync()
+	ContextGuard.RegisterSync(sync)
+
+	row.MouseEnter:Connect(function()
+		playTween(row, TWEEN_FAST, { BackgroundColor3 = Config.Theme.PanelHover })
+	end)
+	row.MouseLeave:Connect(function()
+		playTween(row, TWEEN_FAST, { BackgroundColor3 = Config.Theme.Panel })
+	end)
+
+	row.MouseButton1Click:Connect(function()
+		setter(not (getter() == true))
+		ContextGuard.NotifySync()
+		FovVisual.Update()
+	end)
+
+	return row
+end
+
+local function addCycleRow(parent, prefix, options, getter, setter)
+	local row = Instance.new("TextButton")
+	row.Size = UDim2.new(1, 0, 0, 29)
+	row.BackgroundColor3 = Config.Theme.PanelAlt
+	row.BackgroundTransparency = 0.08
+	row.Text = ""
+	row.AutoButtonColor = false
+	row.ZIndex = 5
+	row.Parent = parent
+	Instance.new("UICorner", row).CornerRadius = UDim.new(0, 9)
+
+	local stroke = Instance.new("UIStroke", row)
+	stroke.Color = Config.Theme.Accent
+	stroke.Thickness = 1.05
+	stroke.Transparency = 0.25
+
+	local lbl = Instance.new("TextLabel")
+	lbl.Size = UDim2.new(1, -16, 1, 0)
+	lbl.Position = UDim2.fromOffset(10, 0)
+	lbl.BackgroundTransparency = 1
+	lbl.TextXAlignment = Enum.TextXAlignment.Left
+	lbl.Font = Enum.Font.Code
+	lbl.TextSize = 10
+	lbl.TextColor3 = Config.Theme.Text
+	lbl.ZIndex = 6
+	lbl.Parent = row
+
+	local function refreshText()
+		lbl.Text = prefix .. ": " .. tostring(getter())
+	end
+	refreshText()
+	ContextGuard.RegisterSync(refreshText)
+
+	row.MouseEnter:Connect(function()
+		playTween(row, TWEEN_FAST, { BackgroundColor3 = Config.Theme.PanelHover })
+		playTween(stroke, TWEEN_FAST, { Transparency = 0.08 })
+	end)
+	row.MouseLeave:Connect(function()
+		playTween(row, TWEEN_FAST, { BackgroundColor3 = Config.Theme.PanelAlt })
+		playTween(stroke, TWEEN_FAST, { Transparency = 0.25 })
+	end)
+
+	row.MouseButton1Click:Connect(function()
+		local cur = getter()
+		local nextVal = options[1]
+		for i, v in ipairs(options) do
+			if tostring(v) == tostring(cur) then
+				nextVal = options[(i % #options) + 1]
+				break
+			end
+		end
+		setter(nextVal)
+		ContextGuard.NotifySync()
+		FovVisual.Update()
+	end)
+
+	return row
+end
+
+local function addActionRow(parent, textGetter, onClick, accentBoost)
+	local row = Instance.new("TextButton")
+	row.Size = UDim2.new(1, 0, 0, 29)
+	row.BackgroundColor3 = accentBoost and Config.Theme.Accent or Config.Theme.PanelAlt
+	row.BackgroundTransparency = accentBoost and 0.05 or 0.08
+	row.Text = ""
+	row.AutoButtonColor = false
+	row.ZIndex = 5
+	row.Parent = parent
+	Instance.new("UICorner", row).CornerRadius = UDim.new(0, 9)
+
+	local stroke = Instance.new("UIStroke", row)
+	stroke.Color = accentBoost and Color3.fromRGB(255, 225, 242) or Config.Theme.Accent
+	stroke.Thickness = accentBoost and 1.35 or 1.05
+	stroke.Transparency = accentBoost and 0.1 or 0.25
+
+	local lbl = Instance.new("TextLabel")
+	lbl.Size = UDim2.new(1, -16, 1, 0)
+	lbl.Position = UDim2.fromOffset(10, 0)
+	lbl.BackgroundTransparency = 1
+	lbl.TextXAlignment = Enum.TextXAlignment.Left
+	lbl.Font = Enum.Font.Code
+	lbl.TextSize = 10
+	lbl.TextColor3 = accentBoost and Color3.fromRGB(255, 255, 255) or Config.Theme.Text
+	lbl.ZIndex = 6
+	lbl.Parent = row
+
+	local function refreshText()
+		lbl.Text = textGetter()
+	end
+	refreshText()
+	ContextGuard.RegisterSync(refreshText)
+
+	row.MouseEnter:Connect(function()
+		playTween(row, TWEEN_FAST, { BackgroundColor3 = accentBoost and Config.Theme.AccentHover or Config.Theme.PanelHover })
+		playTween(stroke, TWEEN_FAST, { Transparency = 0.05 })
+	end)
+	row.MouseLeave:Connect(function()
+		playTween(row, TWEEN_FAST, {
+			BackgroundColor3 = accentBoost and Config.Theme.Accent or Config.Theme.PanelAlt,
+			Transparency = accentBoost and 0.05 or 0.08
+		})
+	end)
+
+	row.MouseButton1Click:Connect(function()
+		onClick()
+		ContextGuard.NotifySync()
+		FovVisual.Update()
+	end)
+
+	return row
+end
+
+function PinkHub.SetOpen(openState)
+	if not PinkHub.Accepted and openState then
+		if PinkHub.Popup then
+			PinkHub.Popup.Visible = true
+			playTween(PinkHub.Popup, TWEEN_SMOOTH, { GroupTransparency = 0 })
+		end
+		return
+	end
+	PinkHub.Open = openState
+	if not PinkHub.Main then return end
+
+	if openState then
+		PinkHub.Main.Visible = true
+		PinkHub.Main.GroupTransparency = 1
+		PinkHub.Main.Size = UDim2.fromOffset(396, 266)
+		playTween(PinkHub.Main, TWEEN_SMOOTH, {
+			GroupTransparency = 0,
+			Size = UDim2.fromOffset(420, 278)
+		})
+	else
+		local tw = playTween(PinkHub.Main, TWEEN_FAST, {
+			GroupTransparency = 1,
+			Size = UDim2.fromOffset(396, 266)
+		})
+		if tw then
+			tw.Completed:Once(function()
+				if not PinkHub.Open and PinkHub.Main then
+					PinkHub.Main.Visible = false
+				end
+			end)
+		else
+			PinkHub.Main.Visible = false
+		end
+	end
+end
+
+function PinkHub.SelectTab(idx)
+	local count = #PinkHub.Tabs
+	PinkHub.ActiveTab = ((idx - 1) % count) + 1
+	for i, btn in ipairs(PinkHub.TabButtons) do
+		local active = (i == PinkHub.ActiveTab)
+		playTween(btn, TWEEN_FAST, {
+			BackgroundColor3 = active and Config.Theme.Accent or Config.Theme.Panel,
+			TextColor3 = active and Color3.fromRGB(255, 255, 255) or Config.Theme.Text
+		})
+	end
+	for i, page in ipairs(PinkHub.TabPages) do
+		page.Visible = (i == PinkHub.ActiveTab)
+		if page.Visible then
+			page.CanvasPosition = Vector2.zero
+		end
+	end
+end
+
+function PinkHub.Mount()
+	local pg = LocalPlayer and LocalPlayer:FindFirstChildOfClass("PlayerGui")
+	if not pg then return end
+
+	local existing = pg:FindFirstChild("YzxSingleFovStrongSilentHub")
+	if existing then
+		existing:Destroy()
+	end
+
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "YzxSingleFovStrongSilentHub"
+	gui.ResetOnSpawn = false
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	gui.Parent = pg
+
+	FovVisual.Init(gui)
+
+	local toggle = Instance.new("TextButton")
+	toggle.Size = UDim2.fromOffset(104, 32)
+	toggle.Position = UDim2.new(0, 12, 0.5, -16)
+	toggle.BackgroundColor3 = Config.Theme.BgTop
+	toggle.TextColor3 = Config.Theme.Text
+	toggle.Font = Enum.Font.GothamBold
+	toggle.TextSize = 11
+	toggle.Text = "✦ yzx · PINK"
+	toggle.AutoButtonColor = false
+	toggle.Active = true
+	toggle.Draggable = true
+	toggle.Parent = gui
+	Instance.new("UICorner", toggle).CornerRadius = UDim.new(0, 10)
+	local tStroke = Instance.new("UIStroke", toggle)
+	tStroke.Color = Config.Theme.Accent
+	tStroke.Thickness = 1.5
+	attachButtonEffects(toggle, Config.Theme.BgTop, Config.Theme.Panel)
+
+	local main = Instance.new("CanvasGroup")
+	main.Size = UDim2.fromOffset(420, 278)
+	main.Position = UDim2.new(0.5, -210, 0.5, -139)
+	main.BackgroundColor3 = Config.Theme.Bg
+	main.BackgroundTransparency = 0
+	main.GroupTransparency = 1
+	main.Visible = false
+	main.Active = true
+	main.Draggable = true
+	main.Parent = gui
+	Instance.new("UICorner", main).CornerRadius = UDim.new(0, 16)
+
+	local bgGrad = Instance.new("UIGradient", main)
+	bgGrad.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, Config.Theme.BgTop),
+		ColorSequenceKeypoint.new(0.55, Config.Theme.Bg),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 145, 204))
+	})
+	bgGrad.Rotation = 135
+
+	local mStroke = Instance.new("UIStroke", main)
+	mStroke.Color = Config.Theme.Accent
+	mStroke.Thickness = 1.6
+	mStroke.Transparency = 0.08
+	PinkHub.Main = main
+
+	local topBar = Instance.new("Frame")
+	topBar.Size = UDim2.new(1, -16, 0, 26)
+	topBar.Position = UDim2.fromOffset(8, 8)
+	topBar.BackgroundColor3 = Config.Theme.HeaderBg
+	topBar.BackgroundTransparency = 0.15
+	topBar.ZIndex = 6
+	topBar.Parent = main
+	Instance.new("UICorner", topBar).CornerRadius = UDim.new(0, 8)
+
+	local topStroke = Instance.new("UIStroke", topBar)
+	topStroke.Color = Config.Theme.Accent
+	topStroke.Thickness = 1
+	topStroke.Transparency = 0.3
+
+	local header = Instance.new("TextLabel")
+	header.Size = UDim2.new(1, -16, 1, 0)
+	header.Position = UDim2.fromOffset(10, 0)
+	header.BackgroundTransparency = 1
+	header.TextXAlignment = Enum.TextXAlignment.Left
+	header.Font = Enum.Font.GothamBold
+	header.TextSize = 12
+	header.TextColor3 = Config.Theme.Text
+	header.Text = Config.Brand.Badge
+	header.ZIndex = 7
+	header.Parent = topBar
+
+	local tabBar = Instance.new("Frame")
+	tabBar.Size = UDim2.new(1, -16, 0, 25)
+	tabBar.Position = UDim2.fromOffset(8, 39)
+	tabBar.BackgroundTransparency = 1
+	tabBar.ZIndex = 6
+	tabBar.Parent = main
+
+	local tabList = Instance.new("UIListLayout")
+	tabList.FillDirection = Enum.FillDirection.Horizontal
+	tabList.Padding = UDim.new(0, 3)
+	tabList.Parent = tabBar
+
+	local bodyHolder = Instance.new("Frame")
+	bodyHolder.Name = "PinkPageArea"
+	bodyHolder.Size = UDim2.new(1, -16, 1, -96)
+	bodyHolder.Position = UDim2.fromOffset(8, 69)
+	bodyHolder.BackgroundColor3 = Config.Theme.BgTop
+	bodyHolder.BackgroundTransparency = 0.25
+	bodyHolder.ClipsDescendants = true
+	bodyHolder.Parent = main
+	Instance.new("UICorner", bodyHolder).CornerRadius = UDim.new(0, 12)
+
+	local areaStroke = Instance.new("UIStroke", bodyHolder)
+	areaStroke.Color = Config.Theme.Accent
+	areaStroke.Thickness = 1.15
+	areaStroke.Transparency = 0.25
+
+	PinkSnowSystem.Mount(bodyHolder)
+
+	PinkHub.TabButtons = {}
+	PinkHub.TabPages = {}
+
+	for i, tabName in ipairs(PinkHub.Tabs) do
+		local b = Instance.new("TextButton")
+		b.Size = UDim2.new(0, 42, 1, 0)
+		b.BackgroundColor3 = Config.Theme.Panel
+		b.TextColor3 = Config.Theme.Text
+		b.Font = Enum.Font.GothamBold
+		b.TextSize = 10
+		b.Text = tabName
+		b.AutoButtonColor = false
+		b.ZIndex = 7
+		b.Parent = tabBar
+		Instance.new("UICorner", b).CornerRadius = UDim.new(0, 7)
+
+		local bStroke = Instance.new("UIStroke", b)
+		bStroke.Color = Config.Theme.Accent
+		bStroke.Thickness = 0.9
+		bStroke.Transparency = 0.35
+
+		table.insert(PinkHub.TabButtons, b)
+		b.MouseButton1Click:Connect(function()
+			PinkHub.SelectTab(i)
+		end)
+
+		local page = Instance.new("ScrollingFrame")
+		page.Size = UDim2.fromScale(1, 1)
+		page.BackgroundTransparency = 1
+		page.BorderSizePixel = 0
+		page.ScrollBarThickness = 3
+		page.ScrollBarImageColor3 = Config.Theme.Accent
+		page.CanvasSize = UDim2.fromOffset(0, 0)
+		page.AutomaticCanvasSize = Enum.AutomaticSize.Y
+		page.Visible = (i == 1)
+		page.ZIndex = 5
+		page.Parent = bodyHolder
+
+		local pLayout = Instance.new("UIListLayout")
+		pLayout.Padding = UDim.new(0, 5)
+		pLayout.Parent = page
+
+		local pad = Instance.new("UIPadding")
+		pad.PaddingTop = UDim.new(0, 6)
+		pad.PaddingLeft = UDim.new(0, 6)
+		pad.PaddingRight = UDim.new(0, 6)
+		pad.PaddingBottom = UDim.new(0, 6)
+		pad.Parent = page
+
+		table.insert(PinkHub.TabPages, page)
+	end
+
+	-- Tab 1: Aim
+	addToggle(PinkHub.TabPages[1], "Aimbot aktiv", function() return Config.Aim.Enabled end, function(v) AimStateController.SetEnabled(v) end)
+	addToggle(PinkHub.TabPages[1], "Nur im FOV", function() return Config.Aim.RequireSmallFovOnly end, function(v) Config.Aim.RequireSmallFovOnly = v end)
+	addActionRow(PinkHub.TabPages[1], function()
+		return "[+] FOV groesser (+15): " .. tostring(Config.Aim.SmallFovRadius) .. "px"
+	end, function() SmallFovController.Grow(15) end)
+	addActionRow(PinkHub.TabPages[1], function()
+		return "[-] FOV kleiner (-15): " .. tostring(Config.Aim.SmallFovRadius) .. "px"
+	end, function() SmallFovController.Shrink(15) end)
+	addCycleRow(PinkHub.TabPages[1], "Hardness Mode", { "Soft", "Medium", "Hard", "Snap" }, function() return Config.Aim.HardnessPreset end, function(v) HardnessController.ApplyPreset(v) end)
+	addCycleRow(PinkHub.TabPages[1], "Hardness %", { 15, 25, 35, 50, 70, 85, 100 }, function() return Config.Aim.HardnessPercent end, function(v) HardnessController.ApplyPercent(v) end)
+	addToggle(PinkHub.TabPages[1], "Da Hood Prediction", function() return Config.Aim.UsePrediction end, function(v) Config.Aim.UsePrediction = v end)
+	addCycleRow(PinkHub.TabPages[1], "Pred Factor", { 0.115, 0.135, 0.155, 0.175 }, function() return Config.Aim.PredictionScale end, function(v) Config.Aim.PredictionScale = v end)
+	addCycleRow(PinkHub.TabPages[1], "Anchor Part", { "Head", "HumanoidRootPart", "UpperTorso" }, function() return Config.Aim.AnchorPart end, function(v) Config.Aim.AnchorPart = v end)
+	addToggle(PinkHub.TabPages[1], "Wall Check", function() return Config.Aim.RequireWallCheck end, function(v) Config.Aim.RequireWallCheck = v end)
+	addToggle(PinkHub.TabPages[1], "Dead Check", function() return Config.Aim.RequireDeadCheck end, function(v) Config.Aim.RequireDeadCheck = v end)
+
+	-- Tab 2: FOV (einzelner FOV-Kreis)
+	addToggle(PinkHub.TabPages[2], "FOV Kreis anzeigen", function() return Config.ESP.ShowSmallFovCircle end, function(v) Config.ESP.ShowSmallFovCircle = v end)
+	addActionRow(PinkHub.TabPages[2], function()
+		return "[+] FOV Kreis groesser (" .. tostring(Config.Aim.SmallFovRadius) .. "px)"
+	end, function() SmallFovController.Grow(15) end)
+	addActionRow(PinkHub.TabPages[2], function()
+		return "[-] FOV Kreis kleiner (" .. tostring(Config.Aim.SmallFovRadius) .. "px)"
+	end, function() SmallFovController.Shrink(15) end)
+	addCycleRow(PinkHub.TabPages[2], "FOV Groesse", { 65, 95, 125, 160, 195 }, function() return Config.Aim.SmallFovRadius end, function(v) SmallFovController.SetRadius(v) end)
+
+	-- Tab 3: Silent (Magic Bullet Redirect + 1 FOV-Kreis)
+	addToggle(PinkHub.TabPages[3], "Magic Bullet / Silent aktiv", function() return Config.SilentAim.Enabled end, function(v)
+		Config.SilentAim.Enabled = v
+		if v then
+			CombatEngine.InstallSafeHooks()
+			CombatEngine.RefreshSilentTarget()
+		elseif not Config.Rage.Enabled then
+			CombatEngine.CachedSilentTarget = nil
+		end
+	end)
+	addActionRow(PinkHub.TabPages[3], function()
+		return "[!] Starkes Magic Preset laden (100% Hit)"
+	end, function()
+		SilentPresetController.ApplyStrong()
+		Config.SilentAim.Enabled = true
+		CombatEngine.InstallSafeHooks()
+		CombatEngine.RefreshSilentTarget()
+	end, true)
+	addToggle(PinkHub.TabPages[3], "FOV Begrenzung (Magic)", function() return Config.SilentAim.RequireDetectionFov end, function(v) Config.SilentAim.RequireDetectionFov = v end)
+	addToggle(PinkHub.TabPages[3], "Silent FOV Kreis zeigen", function() return Config.SilentAim.ShowDetectionFov end, function(v) Config.SilentAim.ShowDetectionFov = v end)
+	addActionRow(PinkHub.TabPages[3], function()
+		return "[+] Silent FOV groesser (" .. tostring(Config.SilentAim.FovRadius) .. "px)"
+	end, function() SilentFovController.Grow(20) end)
+	addActionRow(PinkHub.TabPages[3], function()
+		return "[-] Silent FOV kleiner (" .. tostring(Config.SilentAim.FovRadius) .. "px)"
+	end, function() SilentFovController.Shrink(20) end)
+	addCycleRow(PinkHub.TabPages[3], "Silent FOV Px", { 95, 135, 175, 210 }, function() return Config.SilentAim.FovRadius end, function(v) SilentFovController.SetRadius(v) end)
+	addCycleRow(PinkHub.TabPages[3], "Hit Part", { "Head", "HumanoidRootPart", "UpperTorso" }, function() return Config.SilentAim.HitPart end, function(v) Config.SilentAim.HitPart = v end)
+	addCycleRow(PinkHub.TabPages[3], "Remote Mode", { "Position", "LookAtCFrame", "DirectionUnit" }, function() return Config.SilentAim.RemoteMode end, function(v) Config.SilentAim.RemoteMode = v end)
+	addToggle(PinkHub.TabPages[3], "Silent Prediction", function() return Config.SilentAim.UsePrediction end, function(v) Config.SilentAim.UsePrediction = v end)
+	addCycleRow(PinkHub.TabPages[3], "Silent Pred", { 0.115, 0.135, 0.155, 0.175 }, function() return Config.SilentAim.PredictionFactor end, function(v) Config.SilentAim.PredictionFactor = v end)
+
+	-- Tab 4: Rage (20 Radius · Ultra-Spin · Target-Hits ohne Druecken auf Sachen)
+	addActionRow(PinkHub.TabPages[4], function()
+		RageEngine.GetSelectedPlayer()
+		return "[>] Server-Ziel waehlen: " .. tostring(Config.Rage.SelectedName)
+	end, function()
+		RageEngine.CycleTarget()
+	end, true)
+	addToggle(PinkHub.TabPages[4], "Rage Killing aktiv (20 Radius Ultra-Spin)", function() return Config.Rage.Enabled end, function(v)
+		Config.Rage.Enabled = (v == true) and (not Config.PanicDisabled)
+		if Config.Rage.Enabled then
+			RageEngine.GetSelectedPlayer()
+			CombatEngine.InstallSafeHooks()
+		else
+			CombatEngine.SetForcedRageTarget(nil)
+		end
+	end)
+	addToggle(PinkHub.TabPages[4], "Alle Schuesse auf Target ohne Zielen", function() return Config.Rage.HitRageTargetWithoutAim end, function(v)
+		Config.Rage.HitRageTargetWithoutAim = v
+		if v then
+			CombatEngine.InstallSafeHooks()
+		end
+	end)
+	addToggle(PinkHub.TabPages[4], "Tool Auto-Use beim Tornado", function() return Config.Rage.AutoKill end, function(v)
+		Config.Rage.AutoKill = v
+	end)
+	addCycleRow(PinkHub.TabPages[4], "Tornado Radius", { 20, 40, 10, 35 }, function() return Config.Rage.OrbitRadius end, function(v)
+		Config.Rage.OrbitRadius = v
+	end)
+	addCycleRow(PinkHub.TabPages[4], "Ultra Spin Speed", { 65, 95, 120, 40 }, function() return Config.Rage.SpinSpeed end, function(v)
+		Config.Rage.SpinSpeed = v
+	end)
+	addCycleRow(PinkHub.TabPages[4], "Hoehen-Offset", { 2, 0, 5, -2 }, function() return Config.Rage.HeightOffset end, function(v)
+		Config.Rage.HeightOffset = v
+	end)
+	addToggle(PinkHub.TabPages[4], "Auf Ziel blicken", function() return Config.Rage.FaceTarget end, function(v)
+		Config.Rage.FaceTarget = v
+	end)
+
+	-- Tab 5: Pad
+	addActionRow(PinkHub.TabPages[5], function()
+		if InputLayer.ListeningTarget == "Aim" then
+			return "Druecke jetzt Controller-Button fuer Aim..."
+		end
+		return "Select Aim Button: " .. Config.Input.SelectedAimButton.Name
+	end, function() InputLayer.StartListening("Aim") end)
+	addActionRow(PinkHub.TabPages[5], function()
+		if InputLayer.ListeningTarget == "Menu" then
+			return "Druecke jetzt Controller-Button fuer Menu..."
+		end
+		return "Select Menu Button: " .. Config.Input.SelectedMenuButton.Name
+	end, function() InputLayer.StartListening("Menu") end)
+	addToggle(PinkHub.TabPages[5], "Controller Hotkeys aktiv", function() return Config.AllowControllerHotkeys end, function(v) Config.AllowControllerHotkeys = v end)
+	addCycleRow(PinkHub.TabPages[5], "Stick Deadzone", { 0.05, 0.12, 0.18, 0.25 }, function() return Config.Input.RadialDeadzone end, function(v) Config.Input.RadialDeadzone = v end)
+
+	-- Tab 6: Cam
+	addToggle(PinkHub.TabPages[6], "Freecam aktiv", function() return Config.Freecam.Enabled end, function(v) FreecamEngine.SetEnabled(v) end)
+	addCycleRow(PinkHub.TabPages[6], "Move Speed", { 25, 40, 70, 110 }, function() return Config.Freecam.MoveSpeed end, function(v) Config.Freecam.MoveSpeed = v end)
+	addCycleRow(PinkHub.TabPages[6], "Look Sens", { 0.15, 0.25, 0.40, 0.60 }, function() return Config.Freecam.LookSensitivity end, function(v) Config.Freecam.LookSensitivity = v end)
+
+	-- Tab 7: Move
+	addToggle(PinkHub.TabPages[7], "Auto-Vault", function() return Config.Movement.AutoVault end, function(v) Config.Movement.AutoVault = v end)
+	addToggle(PinkHub.TabPages[7], "Landing Damping", function() return Config.Movement.LandingDamping end, function(v) Config.Movement.LandingDamping = v end)
+	addToggle(PinkHub.TabPages[7], "Potato Grafik", function() return Config.Potato.Enabled end, function(v) PotatoEngine.Apply(v) end)
+	addToggle(PinkHub.TabPages[7], "Schatten aus", function() return Config.Potato.DisableShadows end, function(v) Config.Potato.DisableShadows = v; PotatoEngine.Apply(Config.Potato.Enabled) end)
+
+	-- Tab 8: Cfg
+	addToggle(PinkHub.TabPages[8], "Pinke Schneesterne", function() return Config.Snow.Enabled end, function(v) Config.Snow.Enabled = v end)
+	addToggle(PinkHub.TabPages[8], "Team Check", function() return Config.Aim.TeamCheck end, function(v)
+		Config.Aim.TeamCheck = v
+		Config.SilentAim.TeamCheck = v
+		Config.Triggerbot.TeamCheck = v
+	end)
+	addCycleRow(PinkHub.TabPages[8], "Max Dist Studs", { 200, 350, 500 }, function() return Config.Aim.MaxDistanceStuds end, function(v) Config.Aim.MaxDistanceStuds = v end)
+	addToggle(PinkHub.TabPages[8], "Panic Killswitch", function() return Config.PanicDisabled end, function(v)
+		Config.PanicDisabled = v
+		if v then
+			Config.Misc.AutoStompEnabled = false
+			Config.Rage.Enabled = false
+			CombatEngine.SetForcedRageTarget(nil)
+			AimStateController.SetEnabled(false)
+			FreecamEngine.SetEnabled(false)
+			CombatEngine.CachedSilentTarget = nil
+			TargetEngine.CurrentTarget = nil
+			TargetEngine.LockedUntil = 0
+		end
+	end)
+
+	-- Tab 9: Misc (Gefixter Auto-Stomp 10m + Adonis)
+	addToggle(PinkHub.TabPages[9], "Auto-Stomp (10 Studs Radius)", function() return Config.Misc.AutoStompEnabled end, function(v)
+		Config.Misc.AutoStompEnabled = (v == true) and (not Config.PanicDisabled)
+		if Config.Misc.AutoStompEnabled then
+			MiscController.LastRemoteScan = 0
+			MiscController.FindStompRemotes()
+		end
+	end)
+	addActionRow(PinkHub.TabPages[9], function()
+		return "[>] Adonis Source starten (" .. Config.Misc.AdonisLastStatus .. ")"
+	end, function()
+		MiscController.RunAdonisScript()
+	end)
+
+	local status = Instance.new("TextLabel")
+	status.Size = UDim2.new(1, -16, 0, 20)
+	status.Position = UDim2.new(0, 8, 1, -24)
+	status.BackgroundTransparency = 1
+	status.TextXAlignment = Enum.TextXAlignment.Left
+	status.Font = Enum.Font.Code
+	status.TextSize = 10
+	status.TextColor3 = Config.Theme.Muted
+	status.Text = "ALLES AUS · Stomp10m:OFF · Rage20px · UltraSpin65"
+	status.ZIndex = 6
+	status.Parent = main
+	PinkHub.StatusLabel = status
+
+	local popup = Instance.new("CanvasGroup")
+	popup.Size = UDim2.fromOffset(298, 138)
+	popup.Position = UDim2.new(0.5, -149, 0.5, -69)
+	popup.BackgroundColor3 = Config.Theme.BgTop
+	popup.GroupTransparency = 0
+	popup.Visible = true
+	popup.ZIndex = 30
+	popup.Parent = gui
+	Instance.new("UICorner", popup).CornerRadius = UDim.new(0, 14)
+	local pStroke = Instance.new("UIStroke", popup)
+	pStroke.Color = Config.Theme.Accent
+	pStroke.Thickness = 1.6
+	PinkHub.Popup = popup
+
+	local pTitle = Instance.new("TextLabel")
+	pTitle.Size = UDim2.new(1, -16, 0, 20)
+	pTitle.Position = UDim2.fromOffset(8, 7)
+	pTitle.BackgroundTransparency = 1
+	pTitle.Font = Enum.Font.GothamBold
+	pTitle.TextSize = 12
+	pTitle.TextColor3 = Config.Theme.Text
+	pTitle.Text = Config.Brand.Badge
+	pTitle.Parent = popup
+
+	local pBody = Instance.new("TextLabel")
+	pBody.Size = UDim2.new(1, -16, 0, 54)
+	pBody.Position = UDim2.fromOffset(8, 29)
+	pBody.BackgroundTransparency = 1
+	pBody.TextWrapped = true
+	pBody.Font = Enum.Font.GothamBold
+	pBody.TextSize = 11
+	pBody.TextColor3 = Config.Theme.AccentSoft
+	pBody.Text = Config.Brand.Notice
+	pBody.Parent = popup
+
+	local okBtn = Instance.new("TextButton")
+	okBtn.Size = UDim2.fromOffset(128, 28)
+	okBtn.Position = UDim2.new(0.5, -64, 1, -36)
+	okBtn.BackgroundColor3 = Config.Theme.Accent
+	okBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+	okBtn.Font = Enum.Font.GothamBold
+	okBtn.TextSize = 11
+	okBtn.Text = "Accept / Continue"
+	okBtn.AutoButtonColor = false
+	okBtn.Parent = popup
+	Instance.new("UICorner", okBtn).CornerRadius = UDim.new(0, 8)
+	attachButtonEffects(okBtn, Config.Theme.Accent, Config.Theme.AccentHover)
+
+	okBtn.MouseButton1Click:Connect(function()
+		PinkHub.Accepted = true
+		popup.Visible = false
+		PinkHub.SelectTab(PinkHub.ActiveTab)
+		PinkHub.SetOpen(true)
+	end)
+
+	toggle.MouseButton1Click:Connect(function()
+		PinkHub.SetOpen(not PinkHub.Open)
+	end)
+end
+
+-- ============================================================================
+-- 9. BINDINGS & HAUPTSCHLEIFE
+-- ============================================================================
+InputLayer.On("ToggleMenu", function()
+	PinkHub.SetOpen(not PinkHub.Open)
+end)
+InputLayer.On("PrevTab", function()
+	PinkHub.SelectTab(PinkHub.ActiveTab - 1)
+end)
+InputLayer.On("NextTab", function()
+	PinkHub.SelectTab(PinkHub.ActiveTab + 1)
+end)
+InputLayer.On("ToggleAim", function()
+	AimStateController.SetEnabled(not Config.Aim.Enabled)
+end)
+InputLayer.On("ToggleFreecam", function()
+	FreecamEngine.SetEnabled(not FreecamEngine.Active)
+	ContextGuard.NotifySync()
+end)
+InputLayer.On("PanicKillswitch", function()
+	Config.PanicDisabled = not Config.PanicDisabled
+	if Config.PanicDisabled then
+		Config.Misc.AutoStompEnabled = false
+		Config.Rage.Enabled = false
+		CombatEngine.SetForcedRageTarget(nil)
+		AimStateController.SetEnabled(false)
+		FreecamEngine.SetEnabled(false)
+		CombatEngine.CachedSilentTarget = nil
+		TargetEngine.CurrentTarget = nil
+		TargetEngine.LockedUntil = 0
+	end
+	ContextGuard.NotifySync()
+	FovVisual.Update()
+end)
+
+HardnessController.ApplyPreset(Config.Aim.HardnessPreset)
+SmallFovController.SetRadius(Config.Aim.SmallFovRadius)
+SilentFovController.SetRadius(Config.SilentAim.FovRadius)
+PinkHub.Mount()
+FovVisual.Update()
+
+local renderConn = RunService.RenderStepped:Connect(function(dt)
+	local safeDt = math.clamp(dt or (1 / 60), 1 / 240, 0.1)
+	pcall(function() InputLayer.Update(safeDt) end)
+	pcall(function() FovVisual.Update() end)
+	pcall(function()
+		PinkSnowSystem.Step(safeDt, PinkHub.Open and (PinkHub.Main and PinkHub.Main.Visible))
+	end)
+
+	local target = nil
+	local okTarget, resTarget = pcall(function()
+		return TargetEngine.Step()
+	end)
+	if okTarget then
+		target = resTarget
+	end
+
+	pcall(function() RageEngine.Step(safeDt) end)
+	pcall(function() MiscController.StepAutoStomp() end)
+	pcall(function()
+		if Config.SilentAim.Enabled or (Config.Rage.Enabled and Config.Rage.HitRageTargetWithoutAim) then
+			CombatEngine.RefreshSilentTarget()
+		end
+	end)
+	pcall(function() CombatEngine.Step(safeDt, target) end)
+	pcall(function() FreecamEngine.Step(safeDt) end)
+	pcall(function() MovementEngine.Step() end)
+
+	if PinkHub.StatusLabel and PinkHub.Open then
+		local fps = math.floor(1 / math.max(safeDt, 1 / 240))
+		PinkHub.StatusLabel.Text = string.format(
+			"FPS:%d | Stomp10m:%s | Rage:%s | Target:%s",
+			fps,
+			Config.Misc.AutoStompEnabled and "ON" or "OFF",
+			Config.Rage.Enabled and "ON" or "OFF",
+			tostring(Config.Rage.SelectedName)
+		)
+	end
+end)
+
+if type(getgenv) == "function" then
+	getgenv().YzxHubCleanup = function()
+		if renderConn then
+			renderConn:Disconnect()
+		end
+		if FovVisual.SingleDrawing then
+			pcall(function()
+				FovVisual.SingleDrawing:Remove()
+			end)
+		end
+		local pg = LocalPlayer and LocalPlayer:FindFirstChildOfClass("PlayerGui")
+		local g = pg and pg:FindFirstChild("YzxSingleFovStrongSilentHub")
+		if g then
+			g:Destroy()
+		end
+	end
+end

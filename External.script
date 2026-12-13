@@ -1,6 +1,9 @@
 --[[
-	AETHER HUB v2.4.5 — Pink & White Theme + Snowfall + UI Particle Effects + Compact Smooth Name ESP
-	Enthält alle bisherigen Features & Tabs mit kompaktem Pink/Weiß Name ESP, Schnee und Effekten.
+	AETHER HUB v2.4.6 — Pink & White Theme + Snowfall + UI Particle Effects
+	Fixes:
+	- Noch kleinere, cleane Name ESP Tags (76x13, TextSize 7)
+	- WalkSpeed & JumpPower Fix (aktiviert sich sauber & bleibt erhalten)
+	- Neu in Misc: Multi-Jump (z. B. 2x / 3x Luftsprung) + Cooldown
 ]]
 
 local Players = game:GetService("Players")
@@ -67,7 +70,7 @@ function ConfigManager.new(defaults, fileName, bus)
 	local self = setmetatable({
 		_defaults = defaults,
 		_data = {},
-		_fileName = fileName or "aether_hub_v245_config.json",
+		_fileName = fileName or "aether_hub_v246_config.json",
 		_bus = bus,
 	}, ConfigManager)
 
@@ -150,7 +153,7 @@ function ConfigManager:Load()
 end
 
 --------------------------------------------------------------------------------
--- 3. CORE: MODULE MANAGER (Fehlerisolation + Lebenszyklus + Cleanup)
+-- 3. CORE: MODULE MANAGER
 --------------------------------------------------------------------------------
 local ModuleManager = {}
 ModuleManager.__index = ModuleManager
@@ -687,7 +690,6 @@ function HubWindow:_buildShell()
 	grad.Rotation = 135
 	grad.Parent = win
 
-	-- Effekt-Layer innerhalb des Fensters für Glitzer-/Schnee-Akzente
 	local effectLayer = Instance.new("Frame")
 	effectLayer.Name = "WindowEffectLayer"
 	effectLayer.Size = UDim2.new(1, 0, 1, 0)
@@ -697,7 +699,6 @@ function HubWindow:_buildShell()
 	effectLayer.Parent = win
 	self._effectLayer = effectLayer
 
-	-- Vollbild-Schnee-Layer für Schneefall über den Bildschirm
 	local snowLayer = Instance.new("Frame")
 	snowLayer.Name = "GlobalSnowLayer"
 	snowLayer.Size = UDim2.new(1, 0, 1, 0)
@@ -745,7 +746,7 @@ function HubWindow:_buildShell()
 	badge.Size = UDim2.new(0, 52, 0, 20)
 	badge.BackgroundColor3 = Theme.BgCard
 	badge.BackgroundTransparency = 0.05
-	badge.Text = "v2.4.5"
+	badge.Text = "v2.4.6"
 	badge.TextColor3 = Theme.Accent
 	badge.Font = Theme.FontBold
 	badge.TextSize = 11
@@ -1272,7 +1273,7 @@ local function createRowBase(parentCard, layoutOrder, titleText, descText, heigh
 	row.Parent = parentCard
 
 	Anim.AddCorner(row, Theme.CornerSmall)
-	local stroke = Anim.AddStroke(row, Theme.StrokeSubtle, 0.45, 1)
+	Anim.AddStroke(row, Theme.StrokeSubtle, 0.45, 1)
 
 	local hasDesc = descText and descText ~= ""
 	local lbl = Instance.new("TextLabel")
@@ -1303,7 +1304,7 @@ local function createRowBase(parentCard, layoutOrder, titleText, descText, heigh
 		desc.Parent = row
 	end
 
-	return row, stroke
+	return row
 end
 
 function HubWindow:AddToggle(section, opts)
@@ -1661,7 +1662,7 @@ function HubWindow:Destroy()
 end
 
 --------------------------------------------------------------------------------
--- 7. MODULES (Simple FOV Silent Aim + Rage Killer + Aimbot + Compact Pink/White Name ESP + Misc + Utility)
+-- 7. MODULES
 --------------------------------------------------------------------------------
 local function resolvePart(char, partName)
 	local p = char and char:FindFirstChild(partName or "Head")
@@ -2325,10 +2326,15 @@ local function createMovementModule()
 			local function applyToCharacter(char)
 				local hum = char and char:FindFirstChildOfClass("Humanoid")
 				if hum then
-					state.OrigWalkSpeed = hum.WalkSpeed
-					state.OrigJumpPower = hum.JumpPower
-					hum.WalkSpeed = ctx.Config:Get("WalkSpeed", 22)
-					hum.JumpPower = ctx.Config:Get("JumpPower", 55)
+					if not state.OrigWalkSpeed then
+						state.OrigWalkSpeed = hum.WalkSpeed
+					end
+					if not state.OrigJumpPower then
+						state.OrigJumpPower = hum.JumpPower
+					end
+					hum.UseJumpPower = true
+					hum.WalkSpeed = ctx.Config:Get("WalkSpeed", 24)
+					hum.JumpPower = ctx.Config:Get("JumpPower", 58)
 				end
 			end
 
@@ -2337,8 +2343,24 @@ local function createMovementModule()
 			end
 
 			ctx.TrackConnection(LocalPlayer.CharacterAdded:Connect(function(char)
-				task.wait(0.1)
+				task.wait(0.05)
 				applyToCharacter(char)
+			end))
+
+			-- Erzwingt WalkSpeed & JumpPower zuverlässig gegen Reset-Skripte vieler Games
+			ctx.TrackConnection(RunService.RenderStepped:Connect(function()
+				if not ctx.Config:Get("MovementEnabled", true) then return end
+				local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+				if hum and hum.Health > 0 then
+					local targetWs = ctx.Config:Get("WalkSpeed", 24)
+					local targetJp = ctx.Config:Get("JumpPower", 58)
+					if hum.WalkSpeed ~= targetWs then
+						hum.WalkSpeed = targetWs
+					end
+					if hum.UseJumpPower and hum.JumpPower ~= targetJp then
+						hum.JumpPower = targetJp
+					end
+				end
 			end))
 
 			ctx.TrackConnection(ctx.Bus:On("ConfigChanged", function(key, val)
@@ -2348,11 +2370,12 @@ local function createMovementModule()
 				if key == "WalkSpeed" then
 					hum.WalkSpeed = val
 				elseif key == "JumpPower" then
+					hum.UseJumpPower = true
 					hum.JumpPower = val
 				end
 			end))
 
-			ctx.Notify("Movement aktiv", "WalkSpeed & JumpPower werden angewendet.", "Success", 2.4)
+			ctx.Notify("Movement aktiv", "WalkSpeed & JumpPower werden aktiv gehalten.", "Success", 2.2)
 		end,
 		OnDisable = function(ctx, state)
 			local char = LocalPlayer.Character
@@ -2380,52 +2403,52 @@ local function createVisualsModule()
 
 				local anchor = Instance.new("Part")
 				anchor.Name = "AetherPinkTagAnchor_" .. plr.Name
-				anchor.Size = Vector3.new(0.1, 0.1, 0.1)
+				anchor.Size = Vector3.new(0.05, 0.05, 0.05)
 				anchor.Transparency = 1
 				anchor.Anchored = true
 				anchor.CanCollide = false
 				anchor.CanQuery = false
 				anchor.CanTouch = false
-				anchor.CFrame = head.CFrame + Vector3.new(0, 1.55, 0)
+				anchor.CFrame = head.CFrame + Vector3.new(0, 1.25, 0)
 				anchor.Parent = workspace
 
-				-- Kompaktes, dezentes BillboardGui in Pink & Weiß
+				-- Extra kleine & cleane Pink/Weiß-Plakette
 				local bb = Instance.new("BillboardGui")
 				bb.Name = "AetherNameESP_" .. plr.Name
 				bb.Adornee = anchor
-				bb.Size = UDim2.fromOffset(108, 18)
+				bb.Size = UDim2.fromOffset(76, 13)
 				bb.StudsOffset = Vector3.new(0, 0, 0)
 				bb.AlwaysOnTop = true
-				bb.MaxDistance = 900
+				bb.MaxDistance = 850
 				bb.Parent = anchor
 
 				local pill = Instance.new("Frame")
 				pill.Size = UDim2.new(1, 0, 1, 0)
-				pill.BackgroundColor3 = Color3.fromRGB(255, 244, 250)
-				pill.BackgroundTransparency = 0.14
+				pill.BackgroundColor3 = Color3.fromRGB(255, 245, 250)
+				pill.BackgroundTransparency = 0.2
 				pill.BorderSizePixel = 0
 				pill.Parent = bb
 				Anim.AddCorner(pill, 999)
-				Anim.AddStroke(pill, Theme.AccentHover, 0.3, 1)
+				Anim.AddStroke(pill, Theme.AccentHover, 0.35, 0.8)
 
 				local dot = Instance.new("Frame")
-				dot.Position = UDim2.new(0, 5, 0.5, -2.5)
-				dot.Size = UDim2.fromOffset(5, 5)
+				dot.Position = UDim2.new(0, 4, 0.5, -2)
+				dot.Size = UDim2.fromOffset(4, 4)
 				dot.BackgroundColor3 = Theme.Accent
 				dot.BorderSizePixel = 0
 				dot.Parent = pill
 				Anim.AddCorner(dot, 999)
 
 				local infoLbl = Instance.new("TextLabel")
-				infoLbl.Position = UDim2.new(0, 13, 0, 0)
-				infoLbl.Size = UDim2.new(1, -17, 1, 0)
+				infoLbl.Position = UDim2.new(0, 10, 0, 0)
+				infoLbl.Size = UDim2.new(1, -12, 1, 0)
 				infoLbl.BackgroundTransparency = 1
 				infoLbl.Text = plr.Name
 				infoLbl.TextColor3 = Theme.TextPrimary
 				infoLbl.TextXAlignment = Enum.TextXAlignment.Left
 				infoLbl.TextTruncate = Enum.TextTruncate.AtEnd
 				infoLbl.Font = Theme.FontBold
-				infoLbl.TextSize = 9
+				infoLbl.TextSize = 7
 				infoLbl.Parent = pill
 
 				ctx.TrackInstance(anchor)
@@ -2527,14 +2550,14 @@ local function createVisualsModule()
 						tag.Bb.Enabled = showNames and alive
 
 						if showNames and alive then
-							local desiredPos = head.Position + Vector3.new(0, 1.55, 0)
+							local desiredPos = head.Position + Vector3.new(0, 1.25, 0)
 							local smoothed = tag.CurrentPos:Lerp(desiredPos, alpha)
 							tag.CurrentPos = smoothed
 							anchor.CFrame = CFrame.new(smoothed)
 
 							if myRoot then
 								local dist = math.floor((head.Position - myRoot.Position).Magnitude + 0.5)
-								tag.InfoLbl.Text = string.format("%s · %dm", plr.Name, dist)
+								tag.InfoLbl.Text = string.format("%s %dm", plr.Name, dist)
 							else
 								tag.InfoLbl.Text = plr.Name
 							end
@@ -2543,7 +2566,7 @@ local function createVisualsModule()
 				end
 			end))
 
-			ctx.Notify("Pink Name ESP aktiv", "Kompakte Pink/Weiß-Tags aktiv.", "Success", 2.2)
+			ctx.Notify("Mini Name ESP aktiv", "Kleine Pink/Weiß-Tags aktiv.", "Success", 2.0)
 		end,
 		OnDisable = function(ctx, state)
 			if state.Highlights then
@@ -2628,29 +2651,94 @@ local function createMiscModule()
 
 	return {
 		Id = "MiscModule",
-		Name = "Misc Animations",
+		Name = "Misc Animations & Multi-Jump",
 		Init = function(ctx, state)
+			state.AirJumpsUsed = 0
+			state.LastJumpClock = 0
+
 			state.ApplyNow = function()
 				local ok, msg = applyZombieAndNinjaJump(LocalPlayer.Character, ctx.Config)
 				ctx.Notify("Misc Animations", msg, ok and "Success" or "Warning", 2.2)
 			end
 
-			ctx.TrackConnection(ctx.Bus:On("ApplyZombieNinjaJump", function()
-				state.ApplyNow()
-			end))
+			local function resetAirJumps()
+				state.AirJumpsUsed = 0
+			end
+
+			local function bindHumanoidJumpTracking(char)
+				state.AirJumpsUsed = 0
+				local hum = char and char:FindFirstChildOfClass("Humanoid")
+				if not hum then return end
+
+				ctx.TrackConnection(hum.StateChanged:Connect(function(_, newState)
+					if newState == Enum.HumanoidStateType.Landed
+						or newState == Enum.HumanoidStateType.Running
+						or newState == Enum.HumanoidStateType.RunningNoPhysics
+						or newState == Enum.HumanoidStateType.Seated
+						or newState == Enum.HumanoidStateType.Swimming then
+						resetAirJumps()
+					end
+				end))
+			end
+
+			local function performAirJump()
+				if not ctx.Config:Get("MultiJumpEnabled", false) then return end
+				local char = LocalPlayer.Character
+				local hum = char and char:FindFirstChildOfClass("Humanoid")
+				local root = char and char:FindFirstChild("HumanoidRootPart")
+				if not hum or not root or hum.Health <= 0 then return end
+
+				local curState = hum:GetState()
+				local onGround = (curState == Enum.HumanoidStateType.Landed
+					or curState == Enum.HumanoidStateType.Running
+					or curState == Enum.HumanoidStateType.RunningNoPhysics)
+
+				if onGround then
+					resetAirJumps()
+					return
+				end
+
+				local maxAirJumps = math.max(1, math.floor(ctx.Config:Get("MaxAirJumps", 2) + 0.5))
+				if state.AirJumpsUsed >= maxAirJumps then
+					return
+				end
+
+				local cooldown = math.max(0, ctx.Config:Get("JumpCooldown", 0.35))
+				local now = os.clock()
+				if (now - state.LastJumpClock) < cooldown then
+					return
+				end
+
+				state.LastJumpClock = now
+				state.AirJumpsUsed += 1
+
+				local jumpPower = ctx.Config:Get("MultiJumpPower", 56)
+				local curVel = root.AssemblyLinearVelocity
+				root.AssemblyLinearVelocity = Vector3.new(curVel.X, math.max(jumpPower, 35), curVel.Z)
+				hum:ChangeState(Enum.HumanoidStateType.Jumping)
+			end
+
+			if LocalPlayer.Character then
+				bindHumanoidJumpTracking(LocalPlayer.Character)
+			end
 
 			ctx.TrackConnection(LocalPlayer.CharacterAdded:Connect(function(char)
+				bindHumanoidJumpTracking(char)
 				if ctx.Config:Get("ZombieNinjaAutoRespawn", true) then
 					task.wait(0.2)
 					applyZombieAndNinjaJump(char, ctx.Config)
 				end
 			end))
-		end,
-		OnEnable = function(ctx, state)
-			if state.ApplyNow then
+
+			ctx.TrackConnection(UserInputService.JumpRequest:Connect(function()
+				performAirJump()
+			end))
+
+			ctx.TrackConnection(ctx.Bus:On("ApplyZombieNinjaJump", function()
 				state.ApplyNow()
-			end
+			end))
 		end,
+		OnEnable = function() end,
 		OnDisable = function() end,
 	}
 end
@@ -2737,12 +2825,16 @@ local defaults = {
 	SnowEnabled = true,
 	EffectsEnabled = true,
 	ZombieNinjaAutoRespawn = true,
+	MultiJumpEnabled = false,
+	MaxAirJumps = 2,
+	JumpCooldown = 0.35,
+	MultiJumpPower = 56,
 	TelemetryEnabled = true,
 	StatusPreset = "Balanced",
 }
 
 local bus = EventBus.new()
-local config = ConfigManager.new(defaults, "aether_hub_v245_config.json", bus)
+local config = ConfigManager.new(defaults, "aether_hub_v246_config.json", bus)
 config:Load()
 
 local window
@@ -3049,7 +3141,7 @@ window:AddToggle(aimChkSec, {
 local moveSec = window:AddSection(mainTab, "Bewegung")
 window:AddToggle(moveSec, {
 	Title = "Movement Tuning",
-	Description = "Passt WalkSpeed und JumpPower dynamisch an",
+	Description = "Hält WalkSpeed und JumpPower aktiv (auch gegen Game-Resets)",
 	ConfigKey = "MovementEnabled",
 	OnChanged = function(val)
 		moduleMgr:SetModuleEnabled("MovementModule", val)
@@ -3097,10 +3189,10 @@ window:AddButton(utilSec, {
 })
 
 -- Tab 7: Visuals
-local visSec = window:AddSection(visualsTab, "Compact Pink Name & Highlight ESP")
+local visSec = window:AddSection(visualsTab, "Mini Pink Name & Highlight ESP")
 window:AddToggle(visSec, {
-	Title = "Compact Name ESP",
-	Description = "Kleine, cleane Pink/Weiß Namens-Tags über jedem Spieler",
+	Title = "Mini Name ESP",
+	Description = "Sehr kleine, cleane Pink/Weiß Namens-Tags über jedem Spieler",
 	ConfigKey = "NameEspEnabled",
 	OnChanged = function()
 		syncVisualsModuleState()
@@ -3143,8 +3235,40 @@ window:AddDropdown(visSec, {
 })
 
 -- Tab 8: Misc
-local miscSec = window:AddSection(miscTab, "Animations & Extras")
-window:AddButton(miscSec, {
+local miscSec = window:AddSection(miscTab, "Multi-Jump & Cooldown")
+window:AddToggle(miscSec, {
+	Title = "Multi-Jump (Air Jumps)",
+	Description = "Erlaubt mehrere Sprünge in der Luft (z. B. 2x oder 3x Jump)",
+	ConfigKey = "MultiJumpEnabled",
+})
+window:AddSlider(miscSec, {
+	Title = "Air Jumps Count",
+	Description = "Anzahl zusätzlicher Luftsprünge (1 = Double, 2 = Triple)",
+	ConfigKey = "MaxAirJumps",
+	Min = 1,
+	Max = 5,
+	Step = 1,
+})
+window:AddSlider(miscSec, {
+	Title = "Jump Cooldown",
+	Description = "Wartezeit zwischen den Luftsprüngen in Sekunden",
+	ConfigKey = "JumpCooldown",
+	Min = 0.05,
+	Max = 1.50,
+	Step = 0.05,
+	Suffix = "s",
+})
+window:AddSlider(miscSec, {
+	Title = "Air Jump Power",
+	Description = "Vertikale Sprungkraft für Luftsprünge",
+	ConfigKey = "MultiJumpPower",
+	Min = 35,
+	Max = 100,
+	Step = 1,
+})
+
+local miscAnimSec = window:AddSection(miscTab, "Animations & Extras")
+window:AddButton(miscAnimSec, {
 	Title = "Zombie + Ninja Jump",
 	Description = "Wendet Zombie-Bewegung und Ninja-Jump/Fall sofort auf deinen Charakter an",
 	ButtonText = "Apply Anim",
@@ -3154,7 +3278,7 @@ window:AddButton(miscSec, {
 		bus:Emit("ApplyZombieNinjaJump")
 	end,
 })
-window:AddToggle(miscSec, {
+window:AddToggle(miscAnimSec, {
 	Title = "Auto Apply on Respawn",
 	Description = "Wendet Zombie + Ninja Jump nach jedem Respawn automatisch erneut an",
 	ConfigKey = "ZombieNinjaAutoRespawn",
@@ -3212,4 +3336,4 @@ if config:Get("MovementEnabled", false) then
 end
 syncVisualsModuleState()
 
-window:Notify("AETHER HUB v2.4.5", "Pink/Weiß Theme + Schnee + Compact Name ESP aktiv.", "Success", 2.5)
+window:Notify("AETHER HUB v2.4.6", "Mini Name ESP + WalkSpeed Fix + Multi-Jump aktiv.", "Success", 2.5)

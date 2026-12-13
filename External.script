@@ -1,6 +1,6 @@
 --[[
-	AETHER HUB v2.4.4 — Full Modular Luau UI + Strict Rage Killer + Simple FOV Silent Aim + Misc Zombie/Ninja Jump
-	Enthält Smooth Name ESP + L2-Hold FOV Lock + Misc Button für Zombie + Ninja Jump.
+	AETHER HUB v2.4.5 — Pink & White Theme + Snowfall + UI Particle Effects + Compact Smooth Name ESP
+	Enthält alle bisherigen Features & Tabs mit kompaktem Pink/Weiß Name ESP, Schnee und Effekten.
 ]]
 
 local Players = game:GetService("Players")
@@ -67,7 +67,7 @@ function ConfigManager.new(defaults, fileName, bus)
 	local self = setmetatable({
 		_defaults = defaults,
 		_data = {},
-		_fileName = fileName or "aether_hub_v244_config.json",
+		_fileName = fileName or "aether_hub_v245_config.json",
 		_bus = bus,
 	}, ConfigManager)
 
@@ -316,28 +316,28 @@ function ModuleManager:UnloadAll()
 end
 
 --------------------------------------------------------------------------------
--- 4. UI: THEME & ANIMATIONS
+-- 4. UI: PINK & WHITE THEME + SNOWFALL + PARTICLE EFFECTS
 --------------------------------------------------------------------------------
 local Theme = {
-	BgMain = Color3.fromRGB(14, 15, 21),
-	BgElevated = Color3.fromRGB(19, 21, 29),
-	BgCard = Color3.fromRGB(25, 28, 38),
-	BgRow = Color3.fromRGB(32, 36, 49),
-	BgRowHover = Color3.fromRGB(40, 45, 62),
-	BgRowActive = Color3.fromRGB(48, 54, 74),
+	BgMain = Color3.fromRGB(255, 246, 251),
+	BgElevated = Color3.fromRGB(255, 236, 246),
+	BgCard = Color3.fromRGB(255, 255, 255),
+	BgRow = Color3.fromRGB(255, 241, 249),
+	BgRowHover = Color3.fromRGB(255, 224, 241),
+	BgRowActive = Color3.fromRGB(255, 204, 230),
 
-	StrokeSubtle = Color3.fromRGB(62, 69, 92),
-	Accent = Color3.fromRGB(124, 92, 255),
-	AccentHover = Color3.fromRGB(145, 118, 255),
-	AccentSoft = Color3.fromRGB(124, 92, 255),
+	StrokeSubtle = Color3.fromRGB(244, 159, 203),
+	Accent = Color3.fromRGB(236, 72, 153),
+	AccentHover = Color3.fromRGB(244, 114, 182),
+	AccentSoft = Color3.fromRGB(251, 207, 232),
 
-	Success = Color3.fromRGB(52, 211, 153),
-	Warning = Color3.fromRGB(251, 191, 36),
-	Error = Color3.fromRGB(248, 113, 113),
+	Success = Color3.fromRGB(219, 39, 119),
+	Warning = Color3.fromRGB(244, 114, 182),
+	Error = Color3.fromRGB(225, 29, 72),
 
-	TextPrimary = Color3.fromRGB(243, 245, 250),
-	TextSecondary = Color3.fromRGB(156, 163, 184),
-	TextMuted = Color3.fromRGB(107, 114, 134),
+	TextPrimary = Color3.fromRGB(58, 16, 38),
+	TextSecondary = Color3.fromRGB(131, 44, 90),
+	TextMuted = Color3.fromRGB(179, 88, 136),
 
 	FontBold = Enum.Font.GothamBold,
 	FontMedium = Enum.Font.GothamMedium,
@@ -346,8 +346,8 @@ local Theme = {
 	WindowSize = Vector2.new(580, 380),
 	SidebarWidth = 152,
 	TopBarHeight = 42,
-	CornerMain = 8,
-	CornerSmall = 6,
+	CornerMain = 10,
+	CornerSmall = 7,
 }
 
 local Anim = {}
@@ -368,7 +368,7 @@ end
 function Anim.AddStroke(parent, color, transparency, thickness)
 	local s = Instance.new("UIStroke")
 	s.Color = color or Theme.StrokeSubtle
-	s.Transparency = transparency or 0.55
+	s.Transparency = transparency or 0.35
 	s.Thickness = thickness or 1
 	s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	s.Parent = parent
@@ -394,17 +394,17 @@ function Anim.BindButtonFeedback(button, baseColor, hoverColor, activeColor, str
 		if isDown then
 			Anim.Tween(button, tHover, { BackgroundColor3 = activeColor or hoverColor })
 			if stroke then
-				Anim.Tween(stroke, tHover, { Transparency = 0.25 })
+				Anim.Tween(stroke, tHover, { Transparency = 0.1 })
 			end
 		elseif isInside then
 			Anim.Tween(button, tHover, { BackgroundColor3 = hoverColor })
 			if stroke then
-				Anim.Tween(stroke, tHover, { Transparency = 0.35 })
+				Anim.Tween(stroke, tHover, { Transparency = 0.2 })
 			end
 		else
 			Anim.Tween(button, tHover, { BackgroundColor3 = baseColor })
 			if stroke then
-				Anim.Tween(stroke, tHover, { Transparency = 0.55 })
+				Anim.Tween(stroke, tHover, { Transparency = 0.35 })
 			end
 		end
 	end
@@ -489,14 +489,14 @@ function ToastManager:Show(titleText, bodyText, kind, duration)
 	toast.Parent = self._holder
 
 	Anim.AddCorner(toast, Theme.CornerSmall)
-	local stroke = Anim.AddStroke(toast, accent, 1, 1)
+	local stroke = Anim.AddStroke(toast, accent, 1, 1.2)
 
 	local scale = Instance.new("UIScale")
 	scale.Scale = 0.9
 	scale.Parent = toast
 
 	local bar = Instance.new("Frame")
-	bar.Size = UDim2.new(0, 3, 1, -12)
+	bar.Size = UDim2.new(0, 4, 1, -12)
 	bar.Position = UDim2.new(0, 6, 0, 6)
 	bar.BackgroundColor3 = accent
 	bar.BackgroundTransparency = 1
@@ -536,9 +536,9 @@ function ToastManager:Show(titleText, bodyText, kind, duration)
 	bLbl.Parent = toast
 
 	local inInfo = TweenInfo.new(0.22, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
-	Anim.Tween(toast, inInfo, { BackgroundTransparency = 0.08 })
+	Anim.Tween(toast, inInfo, { BackgroundTransparency = 0.05 })
 	Anim.Tween(scale, inInfo, { Scale = 1 })
-	Anim.Tween(stroke, inInfo, { Transparency = 0.3 })
+	Anim.Tween(stroke, inInfo, { Transparency = 0.25 })
 	Anim.Tween(bar, inInfo, { BackgroundTransparency = 0 })
 	Anim.Tween(tLbl, inInfo, { TextTransparency = 0 })
 	Anim.Tween(bLbl, inInfo, { TextTransparency = 0 })
@@ -566,7 +566,7 @@ function ToastManager:Destroy()
 end
 
 --------------------------------------------------------------------------------
--- 6. UI: HUB WINDOW (Dragging + Clamp + Pop-up + Controls)
+-- 6. UI: HUB WINDOW (Pink/White + Snow + Sparkles + Dragging + Clamp)
 --------------------------------------------------------------------------------
 local HubWindow = {}
 HubWindow.__index = HubWindow
@@ -600,12 +600,15 @@ function HubWindow.new(bus, config, moduleMgr)
 		_activeTab = nil,
 		_controlRefreshers = {},
 		_searchableItems = {},
+		_snowFlakes = {},
+		_sparkles = {},
 		_isOpen = false,
 		_destroyed = false,
 		_connections = {},
 	}, HubWindow)
 
 	self:_buildShell()
+	self:_setupSnowAndEffects()
 	self:_bindEvents()
 	self:SetOpen(true, true)
 
@@ -660,7 +663,7 @@ function HubWindow:_buildShell()
 	win.Size = UDim2.fromOffset(w, h)
 	win.Position = UDim2.fromOffset(math.floor((vp.X - w) * 0.5), math.floor((vp.Y - h) * 0.5))
 	win.BackgroundColor3 = Theme.BgMain
-	win.BackgroundTransparency = 0.05
+	win.BackgroundTransparency = 0.04
 	win.BorderSizePixel = 0
 	win.Visible = false
 	win.ZIndex = 10
@@ -668,7 +671,7 @@ function HubWindow:_buildShell()
 	self._window = win
 
 	Anim.AddCorner(win, Theme.CornerMain)
-	self._winStroke = Anim.AddStroke(win, Theme.StrokeSubtle, 0.45, 1.2)
+	self._winStroke = Anim.AddStroke(win, Theme.Accent, 0.3, 1.5)
 
 	local uiScale = Instance.new("UIScale")
 	uiScale.Scale = (vp.X < 640 or vp.Y < 430) and math.clamp(math.min(vp.X / (w + 32), vp.Y / (h + 32)), 0.65, 1) or 1
@@ -678,16 +681,36 @@ function HubWindow:_buildShell()
 	local grad = Instance.new("UIGradient")
 	grad.Color = ColorSequence.new({
 		ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
-		ColorSequenceKeypoint.new(1, Color3.fromRGB(225, 228, 240)),
+		ColorSequenceKeypoint.new(0.55, Color3.fromRGB(255, 240, 248)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 224, 240)),
 	})
-	grad.Rotation = 90
+	grad.Rotation = 135
 	grad.Parent = win
+
+	-- Effekt-Layer innerhalb des Fensters für Glitzer-/Schnee-Akzente
+	local effectLayer = Instance.new("Frame")
+	effectLayer.Name = "WindowEffectLayer"
+	effectLayer.Size = UDim2.new(1, 0, 1, 0)
+	effectLayer.BackgroundTransparency = 1
+	effectLayer.ClipsDescendants = true
+	effectLayer.ZIndex = 16
+	effectLayer.Parent = win
+	self._effectLayer = effectLayer
+
+	-- Vollbild-Schnee-Layer für Schneefall über den Bildschirm
+	local snowLayer = Instance.new("Frame")
+	snowLayer.Name = "GlobalSnowLayer"
+	snowLayer.Size = UDim2.new(1, 0, 1, 0)
+	snowLayer.BackgroundTransparency = 1
+	snowLayer.ZIndex = 35
+	snowLayer.Parent = self._gui
+	self._snowLayer = snowLayer
 
 	local topBar = Instance.new("Frame")
 	topBar.Name = "TopBar"
 	topBar.Size = UDim2.new(1, 0, 0, Theme.TopBarHeight)
 	topBar.BackgroundColor3 = Theme.BgElevated
-	topBar.BackgroundTransparency = 0.1
+	topBar.BackgroundTransparency = 0.08
 	topBar.BorderSizePixel = 0
 	topBar.ZIndex = 12
 	topBar.Parent = win
@@ -698,8 +721,8 @@ function HubWindow:_buildShell()
 	local topDivider = Instance.new("Frame")
 	topDivider.Size = UDim2.new(1, 0, 0, 1)
 	topDivider.Position = UDim2.new(0, 0, 1, -1)
-	topDivider.BackgroundColor3 = Theme.StrokeSubtle
-	topDivider.BackgroundTransparency = 0.6
+	topDivider.BackgroundColor3 = Theme.AccentHover
+	topDivider.BackgroundTransparency = 0.45
 	topDivider.BorderSizePixel = 0
 	topDivider.ZIndex = 13
 	topDivider.Parent = topBar
@@ -709,7 +732,7 @@ function HubWindow:_buildShell()
 	titleLbl.Size = UDim2.new(0, 110, 1, 0)
 	titleLbl.BackgroundTransparency = 1
 	titleLbl.Text = "AETHER HUB"
-	titleLbl.TextColor3 = Theme.TextPrimary
+	titleLbl.TextColor3 = Theme.Accent
 	titleLbl.TextXAlignment = Enum.TextXAlignment.Left
 	titleLbl.TextTruncate = Enum.TextTruncate.AtEnd
 	titleLbl.Font = Theme.FontBold
@@ -720,23 +743,23 @@ function HubWindow:_buildShell()
 	local badge = Instance.new("TextLabel")
 	badge.Position = UDim2.new(0, 122, 0, 11)
 	badge.Size = UDim2.new(0, 52, 0, 20)
-	badge.BackgroundColor3 = Theme.BgRow
-	badge.BackgroundTransparency = 0.2
-	badge.Text = "v2.4.4"
-	badge.TextColor3 = Theme.AccentHover
+	badge.BackgroundColor3 = Theme.BgCard
+	badge.BackgroundTransparency = 0.05
+	badge.Text = "v2.4.5"
+	badge.TextColor3 = Theme.Accent
 	badge.Font = Theme.FontBold
 	badge.TextSize = 11
 	badge.ZIndex = 13
 	badge.Parent = topBar
 	Anim.AddCorner(badge, 5)
-	Anim.AddStroke(badge, Theme.Accent, 0.55, 1)
+	Anim.AddStroke(badge, Theme.AccentHover, 0.3, 1)
 
 	local searchBox = Instance.new("TextBox")
 	searchBox.Name = "SearchInput"
 	searchBox.Position = UDim2.new(1, -242, 0, 9)
 	searchBox.Size = UDim2.new(0, 166, 0, 24)
 	searchBox.BackgroundColor3 = Theme.BgCard
-	searchBox.BackgroundTransparency = 0.15
+	searchBox.BackgroundTransparency = 0.05
 	searchBox.PlaceholderText = "Suchen..."
 	searchBox.PlaceholderColor3 = Theme.TextMuted
 	searchBox.Text = ""
@@ -749,13 +772,13 @@ function HubWindow:_buildShell()
 	searchBox.Parent = topBar
 	self._searchBox = searchBox
 	Anim.AddCorner(searchBox, Theme.CornerSmall)
-	Anim.AddStroke(searchBox, Theme.StrokeSubtle, 0.55, 1)
+	Anim.AddStroke(searchBox, Theme.StrokeSubtle, 0.35, 1)
 
 	local minBtn = Instance.new("TextButton")
 	minBtn.Name = "MinimizeButton"
 	minBtn.Position = UDim2.new(1, -68, 0, 9)
 	minBtn.Size = UDim2.new(0, 26, 0, 24)
-	minBtn.BackgroundColor3 = Theme.BgRow
+	minBtn.BackgroundColor3 = Theme.BgCard
 	minBtn.Text = "-"
 	minBtn.TextColor3 = Theme.TextPrimary
 	minBtn.Font = Theme.FontBold
@@ -763,14 +786,14 @@ function HubWindow:_buildShell()
 	minBtn.ZIndex = 13
 	minBtn.Parent = topBar
 	Anim.AddCorner(minBtn, Theme.CornerSmall)
-	local minStroke = Anim.AddStroke(minBtn, Theme.StrokeSubtle, 0.55, 1)
-	Anim.BindButtonFeedback(minBtn, Theme.BgRow, Theme.BgRowHover, Theme.BgRowActive, minStroke)
+	local minStroke = Anim.AddStroke(minBtn, Theme.StrokeSubtle, 0.35, 1)
+	Anim.BindButtonFeedback(minBtn, Theme.BgCard, Theme.BgRowHover, Theme.BgRowActive, minStroke)
 
 	local closeBtn = Instance.new("TextButton")
 	closeBtn.Name = "CloseButton"
 	closeBtn.Position = UDim2.new(1, -36, 0, 9)
 	closeBtn.Size = UDim2.new(0, 26, 0, 24)
-	closeBtn.BackgroundColor3 = Theme.BgRow
+	closeBtn.BackgroundColor3 = Theme.BgCard
 	closeBtn.Text = "×"
 	closeBtn.TextColor3 = Theme.Error
 	closeBtn.Font = Theme.FontBold
@@ -778,8 +801,8 @@ function HubWindow:_buildShell()
 	closeBtn.ZIndex = 13
 	closeBtn.Parent = topBar
 	Anim.AddCorner(closeBtn, Theme.CornerSmall)
-	local closeStroke = Anim.AddStroke(closeBtn, Theme.Error, 0.65, 1)
-	Anim.BindButtonFeedback(closeBtn, Theme.BgRow, Color3.fromRGB(62, 26, 34), Color3.fromRGB(82, 30, 40), closeStroke)
+	local closeStroke = Anim.AddStroke(closeBtn, Theme.Error, 0.45, 1)
+	Anim.BindButtonFeedback(closeBtn, Theme.BgCard, Color3.fromRGB(255, 228, 236), Color3.fromRGB(255, 205, 220), closeStroke)
 
 	self:_track(minBtn.MouseButton1Click:Connect(function()
 		self:SetOpen(false, false)
@@ -794,7 +817,7 @@ function HubWindow:_buildShell()
 	sidebar.Position = UDim2.new(0, 0, 0, Theme.TopBarHeight)
 	sidebar.Size = UDim2.new(0, Theme.SidebarWidth, 1, -Theme.TopBarHeight)
 	sidebar.BackgroundColor3 = Theme.BgElevated
-	sidebar.BackgroundTransparency = 0.15
+	sidebar.BackgroundTransparency = 0.1
 	sidebar.BorderSizePixel = 0
 	sidebar.ZIndex = 11
 	sidebar.Parent = win
@@ -802,8 +825,8 @@ function HubWindow:_buildShell()
 	local sideDivider = Instance.new("Frame")
 	sideDivider.Size = UDim2.new(0, 1, 1, 0)
 	sideDivider.Position = UDim2.new(1, -1, 0, 0)
-	sideDivider.BackgroundColor3 = Theme.StrokeSubtle
-	sideDivider.BackgroundTransparency = 0.6
+	sideDivider.BackgroundColor3 = Theme.AccentHover
+	sideDivider.BackgroundTransparency = 0.45
 	sideDivider.BorderSizePixel = 0
 	sideDivider.ZIndex = 12
 	sideDivider.Parent = sidebar
@@ -843,7 +866,7 @@ function HubWindow:_buildShell()
 	statusLbl.Position = UDim2.new(0, 10, 1, -26)
 	statusLbl.Size = UDim2.new(1, -20, 0, 20)
 	statusLbl.BackgroundTransparency = 1
-	statusLbl.Text = "Ready · RightShift"
+	statusLbl.Text = "Pink Snow · RightShift"
 	statusLbl.TextColor3 = Theme.TextMuted
 	statusLbl.TextXAlignment = Enum.TextXAlignment.Left
 	statusLbl.TextTruncate = Enum.TextTruncate.AtEnd
@@ -865,11 +888,11 @@ function HubWindow:_buildShell()
 	reopenBtn.Name = "ReopenButton"
 	reopenBtn.AnchorPoint = Vector2.new(0, 0.5)
 	reopenBtn.Position = UDim2.new(0, 14, 0.5, 0)
-	reopenBtn.Size = UDim2.fromOffset(92, 32)
+	reopenBtn.Size = UDim2.fromOffset(96, 32)
 	reopenBtn.BackgroundColor3 = Theme.BgCard
-	reopenBtn.BackgroundTransparency = 0.12
-	reopenBtn.Text = "AETHER UI"
-	reopenBtn.TextColor3 = Theme.TextPrimary
+	reopenBtn.BackgroundTransparency = 0.05
+	reopenBtn.Text = "AETHER PINK"
+	reopenBtn.TextColor3 = Theme.Accent
 	reopenBtn.Font = Theme.FontBold
 	reopenBtn.TextSize = 12
 	reopenBtn.Visible = false
@@ -878,7 +901,7 @@ function HubWindow:_buildShell()
 	self._reopenBtn = reopenBtn
 
 	Anim.AddCorner(reopenBtn, Theme.CornerSmall)
-	local reopenStroke = Anim.AddStroke(reopenBtn, Theme.Accent, 0.35, 1.2)
+	local reopenStroke = Anim.AddStroke(reopenBtn, Theme.Accent, 0.2, 1.3)
 	Anim.BindButtonFeedback(reopenBtn, Theme.BgCard, Theme.BgRowHover, Theme.BgRowActive, reopenStroke)
 
 	self:_track(reopenBtn.MouseButton1Click:Connect(function()
@@ -886,6 +909,98 @@ function HubWindow:_buildShell()
 	end))
 
 	self:_setupDragging()
+end
+
+function HubWindow:_setupSnowAndEffects()
+	local rng = Random.new(2026)
+
+	for i = 1, 38 do
+		local size = rng:NextInteger(4, 9)
+		local flake = Instance.new("Frame")
+		flake.Name = "SnowFlake_" .. tostring(i)
+		flake.Size = UDim2.fromOffset(size, size)
+		flake.Position = UDim2.fromScale(rng:NextNumber(0, 1), rng:NextNumber(-1, 1))
+		flake.BackgroundColor3 = (i % 3 == 0) and Color3.fromRGB(255, 214, 236) or Color3.fromRGB(255, 255, 255)
+		flake.BackgroundTransparency = rng:NextNumber(0.15, 0.55)
+		flake.BorderSizePixel = 0
+		flake.ZIndex = 36
+		flake.Parent = self._snowLayer
+		Anim.AddCorner(flake, 999)
+		Anim.AddStroke(flake, Theme.AccentHover, 0.5, 0.8)
+
+		table.insert(self._snowFlakes, {
+			Frame = flake,
+			X = rng:NextNumber(0.02, 0.98),
+			Y = rng:NextNumber(-0.2, 1.0),
+			SpeedY = rng:NextNumber(0.05, 0.16),
+			SwayAmp = rng:NextNumber(0.008, 0.026),
+			SwayFreq = rng:NextNumber(1.2, 2.8),
+			Phase = rng:NextNumber(0, math.pi * 2),
+		})
+	end
+
+	for i = 1, 18 do
+		local spSize = rng:NextInteger(3, 7)
+		local spark = Instance.new("Frame")
+		spark.Name = "PinkSparkle_" .. tostring(i)
+		spark.Size = UDim2.fromOffset(spSize, spSize)
+		spark.Position = UDim2.fromScale(rng:NextNumber(0.05, 0.95), rng:NextNumber(0.05, 0.95))
+		spark.BackgroundColor3 = (i % 2 == 0) and Theme.AccentHover or Color3.fromRGB(255, 255, 255)
+		spark.BackgroundTransparency = 0.25
+		spark.BorderSizePixel = 0
+		spark.ZIndex = 16
+		spark.Parent = self._effectLayer
+		Anim.AddCorner(spark, 999)
+
+		table.insert(self._sparkles, {
+			Frame = spark,
+			BaseX = rng:NextNumber(0.04, 0.96),
+			BaseY = rng:NextNumber(0.08, 0.94),
+			Freq = rng:NextNumber(1.8, 4.2),
+			Phase = rng:NextNumber(0, math.pi * 2),
+		})
+	end
+
+	local elapsed = 0
+	self:_track(RunService.RenderStepped:Connect(function(dt)
+		if self._destroyed then return end
+		local stepDt = dt or 0.016
+		elapsed += stepDt
+
+		local snowEnabled = self._config and self._config:Get("SnowEnabled", true)
+		local effectsEnabled = self._config and self._config:Get("EffectsEnabled", true)
+
+		if self._snowLayer then
+			self._snowLayer.Visible = snowEnabled == true
+		end
+		if self._effectLayer then
+			self._effectLayer.Visible = (effectsEnabled == true) and self._isOpen
+		end
+
+		if snowEnabled then
+			for _, f in ipairs(self._snowFlakes) do
+				f.Y += f.SpeedY * stepDt
+				if f.Y > 1.04 then
+					f.Y = -0.05
+				end
+				local swayX = math.sin(elapsed * f.SwayFreq + f.Phase) * f.SwayAmp
+				f.Frame.Position = UDim2.fromScale(math.clamp(f.X + swayX, 0, 1), f.Y)
+			end
+		end
+
+		if effectsEnabled and self._isOpen then
+			for _, s in ipairs(self._sparkles) do
+				local wave = (math.sin(elapsed * s.Freq + s.Phase) + 1) * 0.5
+				s.Frame.BackgroundTransparency = 0.85 - (wave * 0.65)
+				local driftY = math.cos(elapsed * (s.Freq * 0.7) + s.Phase) * 0.015
+				s.Frame.Position = UDim2.fromScale(s.BaseX, math.clamp(s.BaseY + driftY, 0.02, 0.98))
+			end
+			if self._winStroke then
+				local pulse = (math.sin(elapsed * 2.4) + 1) * 0.5
+				self._winStroke.Transparency = 0.2 + (pulse * 0.35)
+			end
+		end
+	end))
 end
 
 function HubWindow:_setupDragging()
@@ -958,8 +1073,8 @@ function HubWindow:SetOpen(open, instant)
 		self._window.Visible = true
 		if instant then
 			self._uiScale.Scale = 1
-			self._window.BackgroundTransparency = 0.05
-			self._winStroke.Transparency = 0.45
+			self._window.BackgroundTransparency = 0.04
+			self._winStroke.Transparency = 0.3
 			return
 		end
 		self._uiScale.Scale = 0.88
@@ -967,8 +1082,8 @@ function HubWindow:SetOpen(open, instant)
 		self._winStroke.Transparency = 0.9
 		local info = TweenInfo.new(0.22, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
 		Anim.Tween(self._uiScale, info, { Scale = 1 })
-		Anim.Tween(self._window, info, { BackgroundTransparency = 0.05 })
-		Anim.Tween(self._winStroke, info, { Transparency = 0.45 })
+		Anim.Tween(self._window, info, { BackgroundTransparency = 0.04 })
+		Anim.Tween(self._winStroke, info, { Transparency = 0.3 })
 	else
 		if instant then
 			self._window.Visible = false
@@ -1037,7 +1152,7 @@ function HubWindow:CreateTab(name, order)
 	self:_track(btn.MouseEnter:Connect(function()
 		if self._activeTab ~= tabObj then
 			Anim.Tween(btn, TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-				BackgroundTransparency = 0.45,
+				BackgroundTransparency = 0.25,
 				TextColor3 = Theme.TextPrimary,
 			})
 		end
@@ -1070,9 +1185,9 @@ function HubWindow:SelectTab(name)
 		if selected then
 			self._activeTab = t
 			Anim.Tween(t.Button, TweenInfo.new(0.16, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
-				BackgroundTransparency = 0.15,
+				BackgroundTransparency = 0.05,
 				BackgroundColor3 = Theme.BgRowActive,
-				TextColor3 = Theme.TextPrimary,
+				TextColor3 = Theme.Accent,
 			})
 			self._tabIndicator.Visible = true
 			local relY = t.Button.AbsolutePosition.Y - self._tabList.AbsolutePosition.Y + self._tabList.CanvasPosition.Y + 6
@@ -1107,14 +1222,14 @@ function HubWindow:AddSection(tabObj, titleText)
 	card.Size = UDim2.new(1, 0, 0, 0)
 	card.AutomaticSize = Enum.AutomaticSize.Y
 	card.BackgroundColor3 = Theme.BgCard
-	card.BackgroundTransparency = 0.12
+	card.BackgroundTransparency = 0.08
 	card.BorderSizePixel = 0
 	card.LayoutOrder = tabObj.SectionCount
 	card.ZIndex = 13
 	card.Parent = tabObj.Page
 
 	Anim.AddCorner(card, Theme.CornerMain)
-	Anim.AddStroke(card, Theme.StrokeSubtle, 0.55, 1)
+	Anim.AddStroke(card, Theme.StrokeSubtle, 0.35, 1.1)
 	Anim.AddPadding(card, 10, 10, 10, 10)
 
 	local innerLayout = Instance.new("UIListLayout")
@@ -1126,7 +1241,7 @@ function HubWindow:AddSection(tabObj, titleText)
 	header.Size = UDim2.new(1, 0, 0, 18)
 	header.BackgroundTransparency = 1
 	header.Text = string.upper(tostring(titleText))
-	header.TextColor3 = Theme.AccentHover
+	header.TextColor3 = Theme.Accent
 	header.TextXAlignment = Enum.TextXAlignment.Left
 	header.TextTruncate = Enum.TextTruncate.AtEnd
 	header.Font = Theme.FontBold
@@ -1150,14 +1265,14 @@ local function createRowBase(parentCard, layoutOrder, titleText, descText, heigh
 	row.Name = "Row_" .. tostring(titleText)
 	row.Size = UDim2.new(1, 0, 0, height or 42)
 	row.BackgroundColor3 = Theme.BgRow
-	row.BackgroundTransparency = 0.15
+	row.BackgroundTransparency = 0.08
 	row.BorderSizePixel = 0
 	row.LayoutOrder = layoutOrder
 	row.ZIndex = 14
 	row.Parent = parentCard
 
 	Anim.AddCorner(row, Theme.CornerSmall)
-	local stroke = Anim.AddStroke(row, Theme.StrokeSubtle, 0.6, 1)
+	local stroke = Anim.AddStroke(row, Theme.StrokeSubtle, 0.45, 1)
 
 	local hasDesc = descText and descText ~= ""
 	local lbl = Instance.new("TextLabel")
@@ -1206,7 +1321,7 @@ function HubWindow:AddToggle(section, opts)
 	track.ZIndex = 15
 	track.Parent = row
 	Anim.AddCorner(track, 999)
-	local tStroke = Anim.AddStroke(track, Theme.StrokeSubtle, 0.45, 1)
+	local tStroke = Anim.AddStroke(track, Theme.StrokeSubtle, 0.35, 1)
 
 	local knob = Instance.new("Frame")
 	knob.Position = UDim2.fromOffset(3, 3)
@@ -1245,7 +1360,7 @@ function HubWindow:AddToggle(section, opts)
 		Anim.Tween(tStroke, info, { Color = active and Theme.AccentHover or Theme.StrokeSubtle })
 		Anim.Tween(knob, info, {
 			Position = active and UDim2.fromOffset(25, 3) or UDim2.fromOffset(3, 3),
-			BackgroundColor3 = active and Theme.TextPrimary or Theme.TextSecondary,
+			BackgroundColor3 = active and Color3.fromRGB(255, 255, 255) or Theme.TextSecondary,
 		})
 	end
 
@@ -1274,7 +1389,7 @@ function HubWindow:AddSlider(section, opts)
 	valLbl.Position = UDim2.new(0.62, 0, 0, 6)
 	valLbl.Size = UDim2.new(0.38, -10, 0, 16)
 	valLbl.BackgroundTransparency = 1
-	valLbl.TextColor3 = Theme.AccentHover
+	valLbl.TextColor3 = Theme.Accent
 	valLbl.TextXAlignment = Enum.TextXAlignment.Right
 	valLbl.Font = Theme.FontBold
 	valLbl.TextSize = 11
@@ -1289,7 +1404,7 @@ function HubWindow:AddSlider(section, opts)
 	barBg.ZIndex = 15
 	barBg.Parent = row
 	Anim.AddCorner(barBg, 999)
-	Anim.AddStroke(barBg, Theme.StrokeSubtle, 0.5, 1)
+	Anim.AddStroke(barBg, Theme.StrokeSubtle, 0.35, 1)
 
 	local fill = Instance.new("Frame")
 	fill.Size = UDim2.new(0, 0, 1, 0)
@@ -1303,11 +1418,12 @@ function HubWindow:AddSlider(section, opts)
 	thumb.AnchorPoint = Vector2.new(0.5, 0.5)
 	thumb.Position = UDim2.new(0, 0, 0.5, 0)
 	thumb.Size = UDim2.fromOffset(14, 14)
-	thumb.BackgroundColor3 = Theme.TextPrimary
+	thumb.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 	thumb.BorderSizePixel = 0
 	thumb.ZIndex = 17
 	thumb.Parent = barBg
 	Anim.AddCorner(thumb, 999)
+	Anim.AddStroke(thumb, Theme.Accent, 0.2, 1.2)
 
 	local function snap(v)
 		local stepped = math.floor((v - minV) / step + 0.5) * step + minV
@@ -1386,7 +1502,7 @@ function HubWindow:AddDropdown(section, opts)
 	ddBtn.ZIndex = 15
 	ddBtn.Parent = row
 	Anim.AddCorner(ddBtn, Theme.CornerSmall)
-	local ddStroke = Anim.AddStroke(ddBtn, Theme.StrokeSubtle, 0.45, 1)
+	local ddStroke = Anim.AddStroke(ddBtn, Theme.StrokeSubtle, 0.35, 1)
 	Anim.BindButtonFeedback(ddBtn, Theme.BgCard, Theme.BgRowHover, Theme.BgRowActive, ddStroke)
 
 	local function currentIdx()
@@ -1431,14 +1547,14 @@ function HubWindow:AddKeybind(section, opts)
 	bindBtn.Position = UDim2.new(1, -106, 0.5, -13)
 	bindBtn.Size = UDim2.fromOffset(96, 26)
 	bindBtn.BackgroundColor3 = Theme.BgCard
-	bindBtn.TextColor3 = Theme.AccentHover
+	bindBtn.TextColor3 = Theme.Accent
 	bindBtn.TextTruncate = Enum.TextTruncate.AtEnd
 	bindBtn.Font = Theme.FontBold
 	bindBtn.TextSize = 11
 	bindBtn.ZIndex = 15
 	bindBtn.Parent = row
 	Anim.AddCorner(bindBtn, Theme.CornerSmall)
-	Anim.AddStroke(bindBtn, Theme.StrokeSubtle, 0.45, 1)
+	Anim.AddStroke(bindBtn, Theme.StrokeSubtle, 0.35, 1)
 
 	local listening = false
 	local function refreshLabel()
@@ -1447,7 +1563,7 @@ function HubWindow:AddKeybind(section, opts)
 			bindBtn.TextColor3 = Theme.Warning
 		else
 			bindBtn.Text = tostring(self._config:Get(opts.ConfigKey, opts.Default or "RightShift"))
-			bindBtn.TextColor3 = Theme.AccentHover
+			bindBtn.TextColor3 = Theme.Accent
 		end
 	end
 
@@ -1487,14 +1603,14 @@ function HubWindow:AddButton(section, opts)
 	actionBtn.Size = UDim2.fromOffset(96, 26)
 	actionBtn.BackgroundColor3 = opts.Accent and Theme.Accent or Theme.BgCard
 	actionBtn.Text = tostring(opts.ButtonText or "Ausführen")
-	actionBtn.TextColor3 = Theme.TextPrimary
+	actionBtn.TextColor3 = opts.Accent and Color3.fromRGB(255, 255, 255) or Theme.TextPrimary
 	actionBtn.TextTruncate = Enum.TextTruncate.AtEnd
 	actionBtn.Font = Theme.FontBold
 	actionBtn.TextSize = 11
 	actionBtn.ZIndex = 15
 	actionBtn.Parent = row
 	Anim.AddCorner(actionBtn, Theme.CornerSmall)
-	local aStroke = Anim.AddStroke(actionBtn, opts.Accent and Theme.AccentHover or Theme.StrokeSubtle, 0.35, 1)
+	local aStroke = Anim.AddStroke(actionBtn, opts.Accent and Theme.AccentHover or Theme.StrokeSubtle, 0.25, 1)
 	Anim.BindButtonFeedback(
 		actionBtn,
 		opts.Accent and Theme.Accent or Theme.BgCard,
@@ -1545,7 +1661,7 @@ function HubWindow:Destroy()
 end
 
 --------------------------------------------------------------------------------
--- 7. MODULES (Simple FOV Silent Aim + Rage Killer + Mobile & Controller Aimbot + Smooth Name ESP + Misc + Utility)
+-- 7. MODULES (Simple FOV Silent Aim + Rage Killer + Aimbot + Compact Pink/White Name ESP + Misc + Utility)
 --------------------------------------------------------------------------------
 local function resolvePart(char, partName)
 	local p = char and char:FindFirstChild(partName or "Head")
@@ -1712,7 +1828,7 @@ local function createRageKillerModule(getGuiParentFn)
 			targetTag.Position = UDim2.new(0.5, 0, 0, 14)
 			targetTag.Size = UDim2.fromOffset(260, 26)
 			targetTag.BackgroundColor3 = Theme.BgCard
-			targetTag.BackgroundTransparency = 0.15
+			targetTag.BackgroundTransparency = 0.08
 			targetTag.Text = "FOCUS TARGET: SEARCHING"
 			targetTag.TextColor3 = Theme.Error
 			targetTag.Font = Theme.FontBold
@@ -1960,7 +2076,7 @@ local function createAimbotModule(getGuiParentFn)
 			lockBtn.Size = UDim2.fromOffset(92, 38)
 			lockBtn.Position = UDim2.new(1, -108, 0.58, 0)
 			lockBtn.BackgroundColor3 = Theme.BgCard
-			lockBtn.BackgroundTransparency = 0.14
+			lockBtn.BackgroundTransparency = 0.08
 			lockBtn.Text = "LOCK: OFF"
 			lockBtn.TextColor3 = Theme.TextPrimary
 			lockBtn.Font = Theme.FontBold
@@ -2253,7 +2369,7 @@ end
 local function createVisualsModule()
 	return {
 		Id = "VisualsModule",
-		Name = "Smooth Name & Highlight ESP",
+		Name = "Compact Pink/White Name & Highlight ESP",
 		OnEnable = function(ctx, state)
 			state.Highlights = {}
 			state.NameTags = {}
@@ -2263,54 +2379,54 @@ local function createVisualsModule()
 				if not head then return nil end
 
 				local anchor = Instance.new("Part")
-				anchor.Name = "AetherSmoothTagAnchor_" .. plr.Name
-				anchor.Size = Vector3.new(0.2, 0.2, 0.2)
+				anchor.Name = "AetherPinkTagAnchor_" .. plr.Name
+				anchor.Size = Vector3.new(0.1, 0.1, 0.1)
 				anchor.Transparency = 1
 				anchor.Anchored = true
 				anchor.CanCollide = false
 				anchor.CanQuery = false
 				anchor.CanTouch = false
-				anchor.CFrame = head.CFrame + Vector3.new(0, 2.2, 0)
+				anchor.CFrame = head.CFrame + Vector3.new(0, 1.55, 0)
 				anchor.Parent = workspace
 
+				-- Kompaktes, dezentes BillboardGui in Pink & Weiß
 				local bb = Instance.new("BillboardGui")
 				bb.Name = "AetherNameESP_" .. plr.Name
 				bb.Adornee = anchor
-				bb.Size = UDim2.fromOffset(170, 34)
+				bb.Size = UDim2.fromOffset(108, 18)
 				bb.StudsOffset = Vector3.new(0, 0, 0)
 				bb.AlwaysOnTop = true
-				bb.MaxDistance = 1200
+				bb.MaxDistance = 900
 				bb.Parent = anchor
 
-				local card = Instance.new("Frame")
-				card.Size = UDim2.new(1, 0, 1, 0)
-				card.BackgroundColor3 = Theme.BgCard
-				card.BackgroundTransparency = 0.22
-				card.BorderSizePixel = 0
-				card.Parent = bb
-				Anim.AddCorner(card, Theme.CornerSmall)
-				Anim.AddStroke(card, Theme.AccentHover, 0.45, 1)
+				local pill = Instance.new("Frame")
+				pill.Size = UDim2.new(1, 0, 1, 0)
+				pill.BackgroundColor3 = Color3.fromRGB(255, 244, 250)
+				pill.BackgroundTransparency = 0.14
+				pill.BorderSizePixel = 0
+				pill.Parent = bb
+				Anim.AddCorner(pill, 999)
+				Anim.AddStroke(pill, Theme.AccentHover, 0.3, 1)
 
-				local nameLbl = Instance.new("TextLabel")
-				nameLbl.Position = UDim2.new(0, 6, 0, 2)
-				nameLbl.Size = UDim2.new(1, -12, 0, 16)
-				nameLbl.BackgroundTransparency = 1
-				nameLbl.Text = plr.DisplayName ~= "" and (plr.DisplayName .. " (@" .. plr.Name .. ")") or plr.Name
-				nameLbl.TextColor3 = Theme.TextPrimary
-				nameLbl.TextTruncate = Enum.TextTruncate.AtEnd
-				nameLbl.Font = Theme.FontBold
-				nameLbl.TextSize = 11
-				nameLbl.Parent = card
+				local dot = Instance.new("Frame")
+				dot.Position = UDim2.new(0, 5, 0.5, -2.5)
+				dot.Size = UDim2.fromOffset(5, 5)
+				dot.BackgroundColor3 = Theme.Accent
+				dot.BorderSizePixel = 0
+				dot.Parent = pill
+				Anim.AddCorner(dot, 999)
 
-				local distLbl = Instance.new("TextLabel")
-				distLbl.Position = UDim2.new(0, 6, 0, 17)
-				distLbl.Size = UDim2.new(1, -12, 0, 14)
-				distLbl.BackgroundTransparency = 1
-				distLbl.Text = "0m"
-				distLbl.TextColor3 = Theme.TextSecondary
-				distLbl.Font = Theme.FontRegular
-				distLbl.TextSize = 10
-				distLbl.Parent = card
+				local infoLbl = Instance.new("TextLabel")
+				infoLbl.Position = UDim2.new(0, 13, 0, 0)
+				infoLbl.Size = UDim2.new(1, -17, 1, 0)
+				infoLbl.BackgroundTransparency = 1
+				infoLbl.Text = plr.Name
+				infoLbl.TextColor3 = Theme.TextPrimary
+				infoLbl.TextXAlignment = Enum.TextXAlignment.Left
+				infoLbl.TextTruncate = Enum.TextTruncate.AtEnd
+				infoLbl.Font = Theme.FontBold
+				infoLbl.TextSize = 9
+				infoLbl.Parent = pill
 
 				ctx.TrackInstance(anchor)
 				return {
@@ -2319,7 +2435,7 @@ local function createVisualsModule()
 					Head = head,
 					Anchor = anchor,
 					Bb = bb,
-					DistLbl = distLbl,
+					InfoLbl = infoLbl,
 					CurrentPos = anchor.Position,
 				}
 			end
@@ -2342,9 +2458,9 @@ local function createVisualsModule()
 						hl.Name = "AetherESP_" .. plr.Name
 						hl.Adornee = char
 						hl.FillColor = Theme.Accent
-						hl.FillTransparency = 0.72
-						hl.OutlineColor = Theme.AccentHover
-						hl.OutlineTransparency = 0.15
+						hl.FillTransparency = 0.75
+						hl.OutlineColor = Color3.fromRGB(255, 255, 255)
+						hl.OutlineTransparency = 0.2
 						hl.Parent = char
 						state.Highlights[plr] = hl
 						ctx.TrackInstance(hl)
@@ -2393,7 +2509,7 @@ local function createVisualsModule()
 
 			ctx.TrackConnection(RunService.RenderStepped:Connect(function(dt)
 				local showNames = ctx.Config:Get("NameEspEnabled", true)
-				local smoothness = math.clamp(ctx.Config:Get("NameEspSmoothness", 0.22), 0.05, 1)
+				local smoothness = math.clamp(ctx.Config:Get("NameEspSmoothness", 0.24), 0.05, 1)
 				local alpha = math.clamp(smoothness * math.clamp((dt or 0.016) * 60, 0.35, 2.0), 0.05, 1)
 				local myRoot = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
 
@@ -2411,21 +2527,23 @@ local function createVisualsModule()
 						tag.Bb.Enabled = showNames and alive
 
 						if showNames and alive then
-							local desiredPos = head.Position + Vector3.new(0, 2.35, 0)
+							local desiredPos = head.Position + Vector3.new(0, 1.55, 0)
 							local smoothed = tag.CurrentPos:Lerp(desiredPos, alpha)
 							tag.CurrentPos = smoothed
 							anchor.CFrame = CFrame.new(smoothed)
 
 							if myRoot then
 								local dist = math.floor((head.Position - myRoot.Position).Magnitude + 0.5)
-								tag.DistLbl.Text = tostring(dist) .. "m"
+								tag.InfoLbl.Text = string.format("%s · %dm", plr.Name, dist)
+							else
+								tag.InfoLbl.Text = plr.Name
 							end
 						end
 					end
 				end
 			end))
 
-			ctx.Notify("Smooth Name ESP aktiv", "Spielernamen werden flüssig mitbewegt.", "Success", 2.2)
+			ctx.Notify("Pink Name ESP aktiv", "Kompakte Pink/Weiß-Tags aktiv.", "Success", 2.2)
 		end,
 		OnDisable = function(ctx, state)
 			if state.Highlights then
@@ -2609,20 +2727,22 @@ local defaults = {
 	TeamCheck = true,
 	WallCheck = true,
 
-	-- Movement, Visuals, Misc & Utility
+	-- Movement, Visuals, Misc, Style & Utility
 	MovementEnabled = false,
 	WalkSpeed = 24,
 	JumpPower = 58,
 	EspEnabled = false,
 	NameEspEnabled = true,
-	NameEspSmoothness = 0.22,
+	NameEspSmoothness = 0.24,
+	SnowEnabled = true,
+	EffectsEnabled = true,
 	ZombieNinjaAutoRespawn = true,
 	TelemetryEnabled = true,
 	StatusPreset = "Balanced",
 }
 
 local bus = EventBus.new()
-local config = ConfigManager.new(defaults, "aether_hub_v244_config.json", bus)
+local config = ConfigManager.new(defaults, "aether_hub_v245_config.json", bus)
 config:Load()
 
 local window
@@ -2977,10 +3097,10 @@ window:AddButton(utilSec, {
 })
 
 -- Tab 7: Visuals
-local visSec = window:AddSection(visualsTab, "Name & Highlight ESP")
+local visSec = window:AddSection(visualsTab, "Compact Pink Name & Highlight ESP")
 window:AddToggle(visSec, {
-	Title = "Smooth Name ESP",
-	Description = "Zeigt Namen & Distanz jedes Spielers flüssig interpoliert an",
+	Title = "Compact Name ESP",
+	Description = "Kleine, cleane Pink/Weiß Namens-Tags über jedem Spieler",
 	ConfigKey = "NameEspEnabled",
 	OnChanged = function()
 		syncVisualsModuleState()
@@ -2996,11 +3116,21 @@ window:AddSlider(visSec, {
 })
 window:AddToggle(visSec, {
 	Title = "Highlight ESP",
-	Description = "Hebt andere Spieler sauber per Highlight hervor",
+	Description = "Hebt andere Spieler in Pink/Weiß per Highlight hervor",
 	ConfigKey = "EspEnabled",
 	OnChanged = function()
 		syncVisualsModuleState()
 	end,
+})
+window:AddToggle(visSec, {
+	Title = "Schnee schneit",
+	Description = "Schneeflocken in Weiß & Rosa über den Bildschirm fallen lassen",
+	ConfigKey = "SnowEnabled",
+})
+window:AddToggle(visSec, {
+	Title = "Pink Sparkle Effects",
+	Description = "Animierte Glitzer- und Rahmen-Effekte im Hub",
+	ConfigKey = "EffectsEnabled",
 })
 window:AddDropdown(visSec, {
 	Title = "Profil-Modus",
@@ -3082,4 +3212,4 @@ if config:Get("MovementEnabled", false) then
 end
 syncVisualsModuleState()
 
-window:Notify("AETHER HUB v2.4.4", "Misc Zombie + Ninja Jump Button aktiv.", "Success", 2.5)
+window:Notify("AETHER HUB v2.4.5", "Pink/Weiß Theme + Schnee + Compact Name ESP aktiv.", "Success", 2.5)
